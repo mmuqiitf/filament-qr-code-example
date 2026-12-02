@@ -2,14 +2,17 @@
 
 namespace App\Filament\Resources\Products\Tables;
 
+use App\Models\Product;
 use App\Support\ProductBarcodeType;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
+use Filament\Notifications\Notification;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Mmuqiitf\FilamentQrCode\Enums\BarcodeFormat;
 use Mmuqiitf\FilamentQrCode\Enums\BarcodeType;
 use Mmuqiitf\FilamentQrCode\Enums\QrFormat;
 use Mmuqiitf\FilamentQrCode\Printing\Label;
@@ -18,6 +21,7 @@ use Mmuqiitf\FilamentQrCode\Tables\Actions\DownloadQrAction;
 use Mmuqiitf\FilamentQrCode\Tables\Actions\DownloadQrBulkAction;
 use Mmuqiitf\FilamentQrCode\Tables\Actions\PrintLabelsAction;
 use Mmuqiitf\FilamentQrCode\Tables\Actions\PrintLabelsBulkAction;
+use Mmuqiitf\FilamentQrCode\Tables\Actions\QrCollectAction;
 use Mmuqiitf\FilamentQrCode\Tables\Columns\BarcodeColumn;
 use Mmuqiitf\FilamentQrCode\Tables\Columns\QrColumn;
 
@@ -69,6 +73,33 @@ class ProductsTable
             ])
             ->filters([
                 //
+            ])
+            ->headerActions([
+                QrCollectAction::make()
+                    ->allowDuplicates()
+                    ->formats([BarcodeFormat::QrCode, BarcodeFormat::Code128])
+                    ->preferRearCamera()
+                    ->onScan(function (string $code): void {
+                        $code = strtoupper($code);
+                        $product = Product::query()->where('sku', $code)->first();
+
+                        if ($product === null) {
+                            Notification::make()
+                                ->title("Unknown SKU {$code}")
+                                ->danger()
+                                ->send();
+
+                            return;
+                        }
+
+                        $product->increment('stock');
+
+                        Notification::make()
+                            ->title($product->name)
+                            ->body('Stock is now '.$product->stock.'.')
+                            ->success()
+                            ->send();
+                    }),
             ])
             ->recordActions([
                 ActionGroup::make([
