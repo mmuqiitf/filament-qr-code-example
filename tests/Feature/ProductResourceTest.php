@@ -8,6 +8,7 @@ use App\Filament\Resources\Products\Tables\ProductsTable;
 use App\Models\Product;
 use App\Models\User;
 use Filament\Actions\ActionGroup;
+use Filament\Notifications\Notification;
 use Livewire\Livewire;
 use Mmuqiitf\FilamentQrCode\Enums\QrFormat;
 use Mmuqiitf\FilamentQrCode\Gs1\DigitalLink;
@@ -201,4 +202,34 @@ it('falls back to a SKU QR when the product barcode is not a valid GTIN', functi
         ->and($label->getHeading())->toBe('PRD-FALLBACK')
         ->and($label->getCaption())->toBe('Internal Part')
         ->and($label->barcodeDataUri())->toStartWith('data:image/');
+});
+
+it('increments product stock when a known SKU is collected from the table action', function () {
+    $product = Product::factory()->create([
+        'sku' => 'PRD-1001',
+        'name' => 'Wireless Mouse',
+        'stock' => 10,
+    ]);
+
+    Livewire::test(ListProducts::class)
+        ->mountTableAction('qr_collect')
+        ->assertTableActionMounted('qr_collect')
+        ->call('handleCollectorScan', 'prd-1001')
+        ->assertNotified(Notification::make()->title('Wireless Mouse')->body('Stock is now 11.')->success());
+
+    expect($product->fresh()->stock)->toBe(11);
+});
+
+it('does not change stock when a collected code is not a product SKU', function () {
+    $product = Product::factory()->create([
+        'sku' => 'PRD-1001',
+        'stock' => 10,
+    ]);
+
+    Livewire::test(ListProducts::class)
+        ->mountTableAction('qr_collect')
+        ->call('handleCollectorScan', 'BAD-9')
+        ->assertNotified(Notification::make()->title('Unknown SKU BAD-9')->danger());
+
+    expect($product->fresh()->stock)->toBe(10);
 });

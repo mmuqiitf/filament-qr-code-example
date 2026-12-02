@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Products\Pages;
 use App\Filament\Resources\Products\ProductResource;
 use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
+use Mmuqiitf\FilamentQrCode\Tables\Actions\QrCollectAction;
 
 class ListProducts extends ListRecords
 {
@@ -15,5 +16,19 @@ class ListProducts extends ListRecords
         return [
             CreateAction::make(),
         ];
+    }
+
+    /**
+     * Called by the collect-action modal for every scanned code (the $wire channel).
+     */
+    public function handleCollectorScan(string $code): void
+    {
+        $action = $this->getMountedAction() ?? $this->getTable()->getAction('qr_collect');
+
+        if (! $action instanceof QrCollectAction) {
+            return;
+        }
+
+        $action->handleScan($code, $this);
     }
 }

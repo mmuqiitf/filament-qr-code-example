@@ -28,7 +28,7 @@ composer dev          # serve on http://localhost:8000/admin
 | GS1 Receiving | `/admin/gs1-receiving` | `QrScanner::gs1()`: one GS1 label fills a received stock line (see below) |
 | GS1 Labels | `/admin/gs1-labels` | GS1-128 sample labels to scan into GS1 Receiving, valid and invalid |
 | Digital Link | `/admin/digital-link` | Uncompressed GS1 Digital Link URI as a QR, the same AIs as GS1 DataMatrix, and `DigitalLink::parse()` back to a bracketed string |
-| Products | `/admin/products` | `PrintLabelsAction` / `PrintLabelsBulkAction` on Avery 5160: a Digital Link QR plus GS1 DataMatrix when the product barcode is a valid GTIN, otherwise a SKU QR |
+| Products | `/admin/products` | `QrCollectAction` header action increments stock for each scanned SKU (try `PRD-1001`); `PrintLabelsAction` / `PrintLabelsBulkAction` on Avery 5160: a Digital Link QR plus GS1 DataMatrix when the product barcode is a valid GTIN, otherwise a SKU QR |
 
 ### POS Checkout
 
