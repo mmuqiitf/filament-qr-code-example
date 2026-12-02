@@ -11,6 +11,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Livewire\Attributes\On;
 use Mmuqiitf\FilamentQrCode\Enums\BarcodeFormat;
+use Mmuqiitf\FilamentQrCode\Enums\OfflineMode;
 use Mmuqiitf\FilamentQrCode\Enums\ScannerPreset;
 use Mmuqiitf\FilamentQrCode\Forms\Components\QrScanner;
 
@@ -154,6 +155,21 @@ class ScannerShowcase extends Page
                             ->preset(ScannerPreset::Warehouse)
                             ->scanRegion(0.88, 0.35)
                             ->placeholder('Scan a shipping label...'),
+                    ]),
+
+                Section::make('9. Offline banner and block')
+                    ->description('The default is a banner: you can still scan locally, but server checks wait until the connection returns. OfflineMode::Block also rejects new scans until the browser is online again. In DevTools, set the network to Offline to try both fields.')
+                    ->schema([
+                        QrScanner::make('offline_banner')
+                            ->label('Default banner')
+                            ->helperText('Default mode (qr-code.scan.offline / OfflineMode::Banner): shows a banner and still accepts local scans.')
+                            ->placeholder('Scan while offline — the value is kept...'),
+
+                        QrScanner::make('offline_block')
+                            ->label('Block when offline')
+                            ->offline(OfflineMode::Block)
+                            ->helperText('OfflineMode::Block (or blockWhenOffline()): shows the banner and rejects new scans until the connection returns.')
+                            ->placeholder('Scan while offline — this field rejects...'),
                     ]),
             ]);
     }
