@@ -14,7 +14,8 @@ it('can render scanner showcase page', function () {
         ->assertSee('Scanner Showcase')
         ->assertSee('QR codes only')
         ->assertSee('Focus handoff pair')
-        ->assertSee('Warehouse preset and wide scan region');
+        ->assertSee('Warehouse preset and wide scan region')
+        ->assertSee('Offline banner and block');
 });
 
 it('binds every showcase scenario to form state', function () {
@@ -29,13 +30,17 @@ it('binds every showcase scenario to form state', function () {
             'handoff_b' => 'SECOND',
             'guarded_sku' => 'GOOD-1',
             'warehouse_preset' => 'WH-900',
+            'offline_banner' => 'BANNER-1',
+            'offline_block' => 'BLOCK-1',
         ])
         ->assertHasNoFormErrors()
         ->assertSet('data.basic_sku', 'SKU-1')
         ->assertSet('data.retail_barcode', '8901234567890')
         ->assertSet('data.handoff_b', 'SECOND')
         ->assertSet('data.guarded_sku', 'GOOD-1')
-        ->assertSet('data.warehouse_preset', 'WH-900');
+        ->assertSet('data.warehouse_preset', 'WH-900')
+        ->assertSet('data.offline_banner', 'BANNER-1')
+        ->assertSet('data.offline_block', 'BLOCK-1');
 });
 
 it('normalizes retail barcodes live and rejects guarded scans instantly', function () {
@@ -76,4 +81,27 @@ it('exposes Warehouse preset formats and wide scanRegion on warehouse_preset', f
     expect($payload['fps'])->toBe(20)
         ->and($payload['formats'])->toBe(['CODE_128', 'CODE_39', 'ITF', 'QR_CODE', 'DATA_MATRIX'])
         ->and($payload['scanRegion'])->toBe(['width' => 0.88, 'height' => 0.35]);
+});
+
+it('exposes the default offline banner and OfflineMode::Block on their showcase fields', function () {
+    $page = Livewire::test(ScannerShowcase::class)
+        ->assertSee('Offline banner and block')
+        ->assertSee('Default banner')
+        ->assertSee('Block when offline')
+        ->assertSee('shows a banner and still accepts local scans')
+        ->assertSee('rejects new scans until the connection returns');
+
+    $html = $page->html();
+
+    preg_match('/data-field-name="offline_banner"[^>]*data-qr-options="([^"]+)"/', $html, $banner);
+    preg_match('/data-field-name="offline_block"[^>]*data-qr-options="([^"]+)"/', $html, $block);
+
+    expect($banner[1] ?? null)->not->toBeNull()
+        ->and($block[1] ?? null)->not->toBeNull();
+
+    $bannerPayload = json_decode(html_entity_decode($banner[1], ENT_QUOTES), true, flags: JSON_THROW_ON_ERROR);
+    $blockPayload = json_decode(html_entity_decode($block[1], ENT_QUOTES), true, flags: JSON_THROW_ON_ERROR);
+
+    expect($bannerPayload['offline'])->toBe('banner')
+        ->and($blockPayload['offline'])->toBe('block');
 });

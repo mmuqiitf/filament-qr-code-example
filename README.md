@@ -14,7 +14,7 @@ composer dev          # serve on http://localhost:8000/admin
 
 | Page | URL | Shows |
 |---|---|---|
-| Scanner Showcase | `/admin/scanner-showcase` | `QrScanner` options: formats, upload, focus handoff, the Warehouse preset, and `scanRegion(0.88, 0.35)` |
+| Scanner Showcase | `/admin/scanner-showcase` | `QrScanner` options: formats, upload, focus handoff, the Warehouse preset, `scanRegion(0.88, 0.35)`, and default offline banner vs `OfflineMode::Block` |
 | Server-side Checks | `/admin/server-side-checks` | `validateUsing()`, `lookup()`, accept/reject feedback |
 | Cashier POS Checkout | `/admin/cashier-checkout` | `QrHardwareScannerListener` cart with a handheld scanner |
 | POS Checkout | `/admin/pos-checkout` | Continuous, page-wide scanning (see below) |
