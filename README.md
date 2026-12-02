@@ -1,6 +1,6 @@
 # filament-qr-code example app
 
-A Filament v5 panel that shows [mmuqiitf/filament-qr-code](https://github.com/mmuqiitf/filament-qr-code) (`^1.3`) in realistic flows.
+A Filament v5 panel that shows [mmuqiitf/filament-qr-code](https://github.com/mmuqiitf/filament-qr-code) (`^1.3.3`) in realistic flows.
 
 ## Setup
 
@@ -14,20 +14,21 @@ composer dev          # serve on http://localhost:8000/admin
 
 | Page | URL | Shows |
 |---|---|---|
-| Scanner Showcase | `/admin/scanner-showcase` | `QrScanner` options: formats, upload, focus handoff |
+| Scanner Showcase | `/admin/scanner-showcase` | `QrScanner` options: formats, upload, focus handoff, the Warehouse preset, and `scanRegion(0.88, 0.35)` |
 | Server-side Checks | `/admin/server-side-checks` | `validateUsing()`, `lookup()`, accept/reject feedback |
 | Cashier POS Checkout | `/admin/cashier-checkout` | `QrHardwareScannerListener` cart with a handheld scanner |
 | POS Checkout | `/admin/pos-checkout` | Continuous, page-wide scanning (see below) |
 | Sequential Scanning | `/admin/work-order-sequence` | Plain `QrScanSequence` checklist |
 | Goods Receiving | `/admin/goods-receiving` | Checked, wedge-driven sequence (see below) |
 | Manufacturing | `/admin/manufacturing` | Work-order station: every extension point (see below) |
+| Cycle Count | `/admin/cycle-count` | `QrCollector` with `quantity()`, `maxItems(5)`, and CSV import/export |
 | Interactive QR Customizer | `/admin/qr-customizer` | Generating and styling QR codes |
 | QR Labels | `/admin/qr-labels` | Printable label sheets for the demo codes, built on the generator API |
 | Barcode Showcase | `/admin/barcode-showcase` | 1D and 2D barcodes (Code 128, EAN-13, EAN-8, UPC-A, Code 39, ITF-14, GS1-128, Data Matrix, GS1 DataMatrix, PDF417, Compact PDF417) with `BarcodeDisplay`, product EAN-13 labels, inline errors for invalid values |
-| GS1 Receiving | `/admin/gs1-receiving` | `QrScanner::gs1()`: one GS1 label fills a received stock line (see below; needs filament-qr-code 1.2) |
-| GS1 Labels | `/admin/gs1-labels` | GS1-128 sample labels to scan into GS1 Receiving, valid and invalid (needs filament-qr-code 1.2) |
-| Digital Link | `/admin/digital-link` | Uncompressed GS1 Digital Link URI as a QR, the same AIs as GS1 DataMatrix, and `DigitalLink::parse()` back to a bracketed string (needs filament-qr-code 1.3) |
-| Products | `/admin/products` | `PrintLabelsAction` / `PrintLabelsBulkAction` on Avery 5160: a Digital Link QR plus GS1 DataMatrix when the product barcode is a valid GTIN, otherwise a SKU QR (needs filament-qr-code 1.3) |
+| GS1 Receiving | `/admin/gs1-receiving` | `QrScanner::gs1()`: one GS1 label fills a received stock line (see below) |
+| GS1 Labels | `/admin/gs1-labels` | GS1-128 sample labels to scan into GS1 Receiving, valid and invalid |
+| Digital Link | `/admin/digital-link` | Uncompressed GS1 Digital Link URI as a QR, the same AIs as GS1 DataMatrix, and `DigitalLink::parse()` back to a bracketed string |
+| Products | `/admin/products` | `PrintLabelsAction` / `PrintLabelsBulkAction` on Avery 5160: a Digital Link QR plus GS1 DataMatrix when the product barcode is a valid GTIN, otherwise a SKU QR |
 
 ### POS Checkout
 
@@ -71,9 +72,22 @@ Styling hooks on show: `extraAttributes(['class' => 'mfg-station'])` with `--fi-
 
 Try `OP-001`, `WO-5001`, `CMP-100:0001`, `CMP-200:0001`, `CMP-100:0002`, `DONE`. Print the labels from **QR Labels**.
 
-URLs are kebab-case and route names camelCase (`filament.admin.pages.posCheckout`, `filament.admin.pages.goodsReceiving`, `filament.admin.pages.gs1Receiving`, `filament.admin.pages.gs1Labels`, `filament.admin.pages.digitalLink`, `filament.admin.pages.manufacturing`, `filament.admin.pages.qrLabels`).
+URLs are kebab-case and route names camelCase (`filament.admin.pages.posCheckout`, `filament.admin.pages.goodsReceiving`, `filament.admin.pages.gs1Receiving`, `filament.admin.pages.gs1Labels`, `filament.admin.pages.digitalLink`, `filament.admin.pages.manufacturing`, `filament.admin.pages.qrLabels`, `filament.admin.pages.cycleCount`).
 
 Recipes in the package docs mirror these pages: [`docs/recipes`](https://github.com/mmuqiitf/filament-qr-code/tree/main/docs/recipes).
+
+## Tools
+
+The package ships Artisan commands you can run in this app:
+
+```bash
+php artisan qr-code:doctor
+php artisan qr-code:fake-scan PRD-1001
+php artisan qr-code:fake-scan --gs1 '(01)08901234567074(17)271100(10)L2611A(3103)012500(30)12'
+php artisan qr-code:fake-scan --gs1 --require=01 --require=17 '(01)08901234567074'
+```
+
+`qr-code:doctor` checks image backends, fonts, published assets, config, and routes. `qr-code:fake-scan` prints the accept or reject reason a camera or gun would get. `--gs1` runs the GS1 checks, and `--require` lists AIs every label must carry.
 
 ## Tests
 
