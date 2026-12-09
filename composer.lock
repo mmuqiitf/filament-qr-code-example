@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "c88ffeff447b0fc8c7b69cfbc1d72972",
+    "content-hash": "d3c1bcf59fd1e57733a98518b8952f59",
     "packages": [
         {
             "name": "anourvalar/eloquent-serialize",
@@ -3648,16 +3648,16 @@
         },
         {
             "name": "mmuqiitf/filament-qr-code",
-            "version": "v1.3.3",
+            "version": "v1.4.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/mmuqiitf/filament-qr-code.git",
-                "reference": "b860bde33208969cb9e6c5f2415ca6c1fb02da87"
+                "reference": "e787a53564feef964a24ede8fd294d4ee51641c0"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/mmuqiitf/filament-qr-code/zipball/b860bde33208969cb9e6c5f2415ca6c1fb02da87",
-                "reference": "b860bde33208969cb9e6c5f2415ca6c1fb02da87",
+                "url": "https://api.github.com/repos/mmuqiitf/filament-qr-code/zipball/e787a53564feef964a24ede8fd294d4ee51641c0",
+                "reference": "e787a53564feef964a24ede8fd294d4ee51641c0",
                 "shasum": ""
             },
             "require": {
@@ -3701,33 +3701,7 @@
                     "Mmuqiitf\\FilamentQrCode\\": "src/"
                 }
             },
-            "autoload-dev": {
-                "psr-4": {
-                    "Mmuqiitf\\FilamentQrCode\\Tests\\": "tests/",
-                    "Workbench\\App\\": "workbench/app/"
-                }
-            },
-            "scripts": {
-                "test": [
-                    "@php -d memory_limit=512M vendor/bin/pest --parallel"
-                ],
-                "serve": [
-                    "@php vendor/bin/testbench workbench:build --ansi",
-                    "@php vendor/bin/testbench serve --ansi"
-                ],
-                "analyse": [
-                    "vendor/bin/phpstan analyse"
-                ],
-                "format": [
-                    "vendor/bin/pint"
-                ],
-                "test-style": [
-                    "vendor/bin/pint --test"
-                ],
-                "docs": [
-                    "@php bin/generate-api-docs.php"
-                ]
-            },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "MIT"
             ],
@@ -3753,10 +3727,10 @@
                 "sequential-scan"
             ],
             "support": {
-                "source": "https://github.com/mmuqiitf/filament-qr-code/tree/v1.3.3",
-                "issues": "https://github.com/mmuqiitf/filament-qr-code/issues"
+                "issues": "https://github.com/mmuqiitf/filament-qr-code/issues",
+                "source": "https://github.com/mmuqiitf/filament-qr-code/tree/v1.4.0"
             },
-            "time": "2026-11-30T04:31:48+00:00"
+            "time": "2026-12-09T04:33:02+00:00"
         },
         {
             "name": "monolog/monolog",
