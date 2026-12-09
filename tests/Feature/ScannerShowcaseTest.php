@@ -72,9 +72,9 @@ it('syncs typed retail barcodes on blur so normalizeUsing also covers manual ent
 it('exposes Warehouse preset formats and wide scanRegion on warehouse_preset', function () {
     $html = Livewire::test(ScannerShowcase::class)->html();
 
-    expect($html)->toMatch('/data-field-name="warehouse_preset"[^>]*data-qr-options="[^"]+"/');
+    expect($html)->toMatch('/data-field-name="warehouse_preset".*?data-qr-options="[^"]+"/s');
 
-    preg_match('/data-field-name="warehouse_preset"[^>]*data-qr-options="([^"]+)"/', $html, $matches);
+    preg_match('/data-field-name="warehouse_preset".*?data-qr-options="([^"]+)"/s', $html, $matches);
 
     $payload = json_decode(html_entity_decode($matches[1], ENT_QUOTES), true, flags: JSON_THROW_ON_ERROR);
 
@@ -93,8 +93,8 @@ it('exposes the default offline banner and OfflineMode::Block on their showcase 
 
     $html = $page->html();
 
-    preg_match('/data-field-name="offline_banner"[^>]*data-qr-options="([^"]+)"/', $html, $banner);
-    preg_match('/data-field-name="offline_block"[^>]*data-qr-options="([^"]+)"/', $html, $block);
+    preg_match('/data-field-name="offline_banner".*?data-qr-options="([^"]+)"/s', $html, $banner);
+    preg_match('/data-field-name="offline_block".*?data-qr-options="([^"]+)"/s', $html, $block);
 
     expect($banner[1] ?? null)->not->toBeNull()
         ->and($block[1] ?? null)->not->toBeNull();

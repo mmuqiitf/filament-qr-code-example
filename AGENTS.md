@@ -180,7 +180,7 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 
 # Filament QR Code package workflow
 
-- Require `mmuqiitf/filament-qr-code` as `^1.3.3`. CI resolves that constraint on a fresh checkout. A path repository (`../filament-qr-code`, symlink) is only for trying commits that are not tagged yet. Remove it before committing.
+- Require `mmuqiitf/filament-qr-code` as `^1.4.0`. CI resolves that constraint on a fresh checkout. A path repository (`../filament-qr-code`, symlink) is only for trying commits that are not tagged yet. Remove it before committing.
 - After a package `npm run build`, run `php artisan filament:assets` here. Filament serves `public/js/mmuqiitf/filament-qr-code/` and `public/css/mmuqiitf/filament-qr-code/`. The decoder is the single published file `filament-qr-code-decoder.js`.
 - After package Blade changes, run `php artisan optimize:clear`.
 - Demo login is `admin@example.com` / `password` (`DatabaseSeeder`). The page list is in `README.md`. Shelf Audit is `/admin/shelf-audit` and is not in that table.
