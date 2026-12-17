@@ -15,9 +15,9 @@ use Mmuqiitf\FilamentQrCode\Enums\BarcodeFormat;
 use Mmuqiitf\FilamentQrCode\Forms\Components\QrCollector;
 
 /**
- * Cycle count with quantity tracking, CSV import/export, and a per-batch item cap:
- * rescans increment quantity instead of rejecting duplicates, operators can adjust
- * counts inline or import/export CSV rows, and maxItems caps distinct SKUs per batch.
+ * Cycle count with quantity tracking, multi-code frame capture, CSV import/export, and a per-batch item cap:
+ * rescans increment quantity instead of rejecting duplicates, operators can capture multiple codes
+ * in one frame or adjust counts inline / import & export CSV rows, and maxItems caps distinct SKUs per batch.
  *
  * @property Schema $form
  */
@@ -97,6 +97,7 @@ class CycleCount extends Page
                     })
                     ->delayBetweenScans(300)
                     ->formats([BarcodeFormat::QrCode, BarcodeFormat::Code128])
+                    ->multiCode()
                     ->preferRearCamera()
                     ->extraAttributes(['x-on:cycle-count-recorded.window' => 'clearAll()']),
             ]);

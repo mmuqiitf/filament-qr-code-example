@@ -6,6 +6,7 @@ use App\Models\User;
 use Livewire\Livewire;
 use Mmuqiitf\FilamentQrCode\Forms\Components\QrCollector;
 use Mmuqiitf\FilamentQrCode\Forms\Components\QrScanner;
+use Mmuqiitf\FilamentQrCode\Forms\Components\QrScanSequence;
 
 beforeEach(function () {
     $this->actingAs(User::factory()->create());
@@ -94,4 +95,46 @@ it('finishes receiving and tells the browser to clear', function () {
         ->call('submit')
         ->assertNotified('Receiving finished')
         ->assertDispatched('offline-queue-finished');
+});
+
+it('queues the linear receiving sequence and runs onCompleted once per completing scan id', function () {
+    $test = Livewire::test(OfflineQueue::class);
+
+    /** @var QrScanSequence $sequence */
+    $sequence = $test->instance()->form->getComponent(fn ($component): bool => $component instanceof QrScanSequence);
+    $key = $sequence->getKey();
+    $payload = $sequence->getScanPayload();
+
+    expect($payload['offline'])->toBe('queue')
+        ->and($payload['offlineQueue']['maxItems'])->toBe(50);
+
+    $test->call('callSchemaComponentMethod', $key, 'handleStepScan', [
+        'step' => 'pallet',
+        'code' => 'PAL-101',
+        'source' => 'hardware',
+        'scanId' => '0c1f2e3a-4b5c-4d6e-8f70-1a2b3c4d5e61',
+    ])->assertReturned(fn (array $result): bool => $result['passes'] === true && $result['completed'] === false);
+
+    $test->call('callSchemaComponentMethod', $key, 'handleStepScan', [
+        'step' => 'item_sku',
+        'code' => 'prd-1002',
+        'source' => 'hardware',
+        'scanId' => '0c1f2e3a-4b5c-4d6e-8f70-1a2b3c4d5e62',
+    ])->assertReturned(fn (array $result): bool => $result['passes'] === true && $result['code'] === 'PRD-1002');
+
+    $completing = [
+        'step' => 'serial',
+        'code' => 'SN-1002-01',
+        'source' => 'hardware',
+        'scanId' => '0c1f2e3a-4b5c-4d6e-8f70-1a2b3c4d5e63',
+    ];
+
+    $test->call('callSchemaComponentMethod', $key, 'handleStepScan', $completing)
+        ->assertReturned(fn (array $result): bool => $result['passes'] === true && $result['completed'] === true && ! isset($result['duplicate']));
+
+    // Replaying the same completing scanId must converge without incrementing stock again.
+    $test->call('callSchemaComponentMethod', $key, 'handleStepScan', $completing)
+        ->assertReturned(fn (array $result): bool => $result['passes'] === true && $result['duplicate'] === true);
+
+    expect(Product::query()->where('sku', 'PRD-1002')->value('stock'))->toBe(21);
 });

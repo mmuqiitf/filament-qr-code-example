@@ -1,6 +1,6 @@
 # filament-qr-code example app
 
-A Filament v5 panel that shows [mmuqiitf/filament-qr-code](https://github.com/mmuqiitf/filament-qr-code) (`^1.4.0`) in realistic flows.
+A Filament v5 panel that shows [mmuqiitf/filament-qr-code](https://github.com/mmuqiitf/filament-qr-code) (`^1.4.3`) in realistic flows.
 
 ## Setup
 
@@ -21,8 +21,8 @@ composer dev          # serve on http://localhost:8000/admin
 | Sequential Scanning | `/admin/work-order-sequence` | Plain `QrScanSequence` checklist |
 | Goods Receiving | `/admin/goods-receiving` | Checked, wedge-driven sequence (see below) |
 | Manufacturing | `/admin/manufacturing` | Work-order station: every extension point (see below) |
-| Cycle Count | `/admin/cycle-count` | `QrCollector` with `quantity()`, `maxItems(5)`, and CSV import/export |
-| Offline Queue | `/admin/offline-queue` | `queueWhenOffline()` on a server-checked `QrScanner` and a `QrCollector` with a host hook: scans made offline are held in the browser, sent in order on reconnect, and applied once (see below) |
+| Cycle Count | `/admin/cycle-count` | `QrCollector` with `quantity()`, `maxItems(5)`, `multiCode()` per-frame capture, and CSV import/export |
+| Offline Queue | `/admin/offline-queue` | `queueWhenOffline()` on a server-checked `QrScanner`, a `QrCollector` with a host hook, and a statically linear `QrScanSequence`: scans made offline are held in the browser, sent in order on reconnect, and applied once (see below) |
 | Interactive QR Customizer | `/admin/qr-customizer` | Generating and styling QR codes |
 | QR Labels | `/admin/qr-labels` | Printable label sheets for the demo codes, built on the generator API |
 | Barcode Showcase | `/admin/barcode-showcase` | 1D and 2D barcodes (Code 128, EAN-13, EAN-8, UPC-A, Code 39, ITF-14, GS1-128, Data Matrix, GS1 DataMatrix, PDF417, Compact PDF417) with `BarcodeDisplay`, product EAN-13 labels, inline errors for invalid values |
@@ -60,16 +60,17 @@ Scan the labels on **GS1 Labels** (`/admin/gs1-labels`) from another screen or a
 
 ### Offline Queue
 
-A receiving station that keeps working when the server cannot be reached (`app/Filament/Pages/OfflineQueue.php`, package 1.4). Two fields opt in with `queueWhenOffline()`; every other page keeps the default offline banner.
+A receiving station that keeps working when the server cannot be reached (`app/Filament/Pages/OfflineQueue.php`, package 1.4.3). Three fields opt in with `queueWhenOffline()`; every other page keeps the default offline banner.
 
 - **Scanner**: a continuous `QrScanner` with `lookup(Product::class, 'sku')`, `queueWhenOffline()` and `offlineQueue(maxItems: 50, ttlMinutes: 240)`. Each accepted scan adds one unit to the product. The scanner funnel skips `onScanned()` for a scan id it has already seen, so the unit is added once.
 - **Collector**: a `QrCollector` with `itemRules()` (a SKU format and `Rule::exists()`, checked with no side effects) and a host hook, `handleCollectorScan($code, $scanId, $queuedAt)`. The hook adds a unit inside `ScanReplay::once($scanId, ..., scope: ...)`, so the same id never counts twice. The collect action would call the same hook.
+- **Linear sequence**: a 3-step `QrScanSequence` (Pallet -> SKU -> Serial) with `queueWhenOffline()`. While offline, scanned steps show "Waiting to send" badges and advance the cursor across the batch; on reconnect, a rejected step halts at the queue head with Retry, Skip, Discard, and rescan recovery without advancing trailing steps, and `onCompleted()` increments stock once inside `ScanReplay::once()` after the queue drains.
 - **Ledger config**: `config/qr-code.php` is published, with `scan.queue.ledger.store` read from `QR_CODE_LEDGER_STORE` (empty uses the default cache store, `database` here, which supports locks). A store that forgets ids between requests (`array`, `null`) would apply a retried scan twice, and `php artisan qr-code:doctor` says so. The other `scan.queue` values are the package defaults.
 - **Visible counter**: the table reads `products.stock` on every render, so "Added here" is what the server applied, not what the browser thinks.
 
-Try it: open the page, switch DevTools > Network to **Offline**, scan `PRD-1001` three times (type it and press Enter). The status line under the field reads "Offline. Scans are saved and sent later." and the table does not change. Switch back to **No throttling**: the scans are sent in order and the table shows `+3`, not more. In the collector, offline scans show as "Waiting to send" rows until the server answers. "Finish receiving" is blocked while scans are still held (the submit guard).
+Try it: open the page, switch DevTools > Network to **Offline**, scan `PRD-1001` three times (type it and press Enter). The status line under the field reads "Offline. Scans are saved and sent later." and the table does not change. Switch back to **No throttling**: the scans are sent in order and the table shows `+3`, not more. In the collector, offline scans show as "Waiting to send" rows until the server answers. In the linear sequence, focus the Pallet step and scan `PAL-101`, `PRD-9999` (to see it halt on reconnect with Retry / Skip / Discard), and `SN-001`. "Finish receiving" is blocked while any field still holds waiting scans (the submit guard).
 
-Scan sequences do not queue in 1.4: queue mode blocks them.
+Statically linear, server-checked sequences queue offline from 1.4.2 onwards; non-linear sequences (`when()`, `optional()`, `repeat()`, or `continuous()`) still degrade to `block` in queue mode.
 
 ### Manufacturing
 

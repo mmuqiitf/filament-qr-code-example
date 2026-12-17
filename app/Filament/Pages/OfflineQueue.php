@@ -16,7 +16,9 @@ use Mmuqiitf\FilamentQrCode\Enums\BarcodeFormat;
 use Mmuqiitf\FilamentQrCode\Enums\ScanMode;
 use Mmuqiitf\FilamentQrCode\Forms\Components\QrCollector;
 use Mmuqiitf\FilamentQrCode\Forms\Components\QrScanner;
+use Mmuqiitf\FilamentQrCode\Forms\Components\QrScanSequence;
 use Mmuqiitf\FilamentQrCode\Support\ScanReplay;
+use Mmuqiitf\FilamentQrCode\Support\ScanStep;
 
 /**
  * Receiving station that keeps working when the server cannot be reached
@@ -119,6 +121,42 @@ class OfflineQueue extends Page
                             ->delayBetweenScans(300)
                             ->queueWhenOffline()
                             ->dehydrated(false),
+                    ]),
+
+                Section::make('One linear sequence, queued step by step')
+                    ->description('Statically linear, server-checked QrScanSequence steps (no when(), optional(), repeat(), or continuous()) queue offline too. Held steps advance the cursor locally, halt on a failing step (Retry, Skip, Discard, or rescan), and run onCompleted() once when the batch finishes.')
+                    ->schema([
+                        QrScanSequence::make()
+                            ->statePath('package')
+                            ->steps([
+                                ScanStep::make('pallet')
+                                    ->label('Pallet')
+                                    ->validateUsing(['regex:/^PAL-\d+$/']),
+                                ScanStep::make('item_sku')
+                                    ->label('SKU')
+                                    ->lookup(Product::class, 'sku'),
+                                ScanStep::make('serial')
+                                    ->label('Serial')
+                                    ->validateUsing(['regex:/^SN-[A-Z0-9-]+$/']),
+                            ])
+                            ->normalizeWith(uppercase: true)
+                            ->formats([BarcodeFormat::QrCode, BarcodeFormat::Code128])
+                            ->queueWhenOffline()
+                            ->offlineQueue(maxItems: 50, ttlMinutes: 240)
+                            ->onCompleted(function (array $values, ?string $scanId): void {
+                                $sku = strtoupper((string) ($values['item_sku'] ?? ''));
+
+                                if ($sku === '') {
+                                    return;
+                                }
+
+                                ScanReplay::once(
+                                    $scanId,
+                                    fn (): int => Product::query()->where('sku', $sku)->increment('stock'),
+                                    scope: 'offline-queue-demo:package',
+                                );
+                            })
+                            ->extraAttributes(['x-on:offline-queue-finished.window' => 'resetSequence()']),
                     ]),
             ]);
     }

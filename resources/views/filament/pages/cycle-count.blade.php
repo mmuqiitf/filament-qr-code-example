@@ -3,7 +3,7 @@
         <x-filament::callout icon="heroicon-o-information-circle" color="info">
             <x-slot name="description">
                 <strong class="font-semibold">{{ __('Cycle count with quantities, CSV, and item cap') }}</strong>
-                {{ __('Rescan PRD-1001, PRD-1002, or PRD-1003 to increment quantities instead of rejecting duplicates, adjust counts inline, import/export CSV rows, or test the 5-SKU batch cap.') }}
+                {{ __('Rescan PRD-1001, PRD-1002, or PRD-1003 to increment quantities instead of rejecting duplicates, decode multiple labels per frame via multiCode() on native scanners, adjust counts inline, import/export CSV rows, or test the 5-SKU batch cap.') }}
             </x-slot>
         </x-filament::callout>
 
