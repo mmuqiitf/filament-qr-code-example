@@ -96,9 +96,9 @@ return [
         'clear_on_reject' => true,
         // banner: show an offline notice. block: also reject new scans until
         // the browser is online. queue: show the notice and keep server-checked
-        // scans in the browser, then send them in order (QrScanner; other camera
-        // surfaces block). off: neither. Per field: offline() /
-        // blockWhenOffline() / queueWhenOffline().
+        // scans in the browser, then send them in order (QrScanner, collector,
+        // and statically linear QrScanSequence; non-linear sequences block).
+        // off: neither. Per field: offline() / blockWhenOffline() / queueWhenOffline().
         'offline' => 'banner',
         // Scan ids: a scan the browser sends again with the same id (a retry
         // after a lost response, or a queued scan replayed after a reconnect)
@@ -185,6 +185,9 @@ return [
         'prefer_rear_camera' => true,
         // Torch / zoom buttons, shown only when the camera supports them.
         'controls' => true,
+        // Decode multiple barcodes/QR codes from a single camera frame when the active
+        // decoder supports it (native BarcodeDetector or a custom multi-hit decoder).
+        'multi_code' => false,
     ],
 
     /*

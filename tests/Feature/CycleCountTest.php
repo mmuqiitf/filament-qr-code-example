@@ -4,6 +4,7 @@ use App\Filament\Pages\CycleCount;
 use App\Models\Product;
 use App\Models\User;
 use Livewire\Livewire;
+use Mmuqiitf\FilamentQrCode\Forms\Components\QrCollector;
 
 beforeEach(function () {
     $this->actingAs(User::factory()->create());
@@ -65,3 +66,14 @@ it('enforces maxItems, quantity validation, and known SKUs on submit', function 
         ['code' => 'PRD-1006', 'qty' => 1],
     ]],
 ]);
+
+it('enables multiCode on the collector while keeping camera.multi_code opt-in globally', function () {
+    $test = Livewire::test(CycleCount::class)
+        ->assertSeeHtml('multiCode\u0022:true');
+
+    /** @var QrCollector $collector */
+    $collector = $test->instance()->form->getComponent(fn ($component): bool => $component instanceof QrCollector);
+
+    expect($collector->getScanPayload()['multiCode'] ?? null)->toBeTrue()
+        ->and(config('qr-code.camera.multi_code'))->toBeFalse();
+});

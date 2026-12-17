@@ -1,9 +1,9 @@
 // \0rolldown/runtime.js
 var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescriptor, r = Object.getOwnPropertyNames, i = Object.getPrototypeOf, a = Object.prototype.hasOwnProperty, o = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e = null), t.exports), s = (e, i, o, s) => {
-	if (i && typeof i == "object" || typeof i == "function") for (var c = r(i), l = 0, u = c.length, d; l < u; l++) d = c[l], !a.call(e, d) && d !== o && t(e, d, {
-		get: ((e) => i[e]).bind(null, d),
-		enumerable: !(s = n(i, d)) || s.enumerable
-	});
+	if (i && typeof i == "object" || typeof i == "function") for (let c of r(i)) !a.call(e, c) && c !== o && (s = n(i, c), t(e, c, {
+		get: s && s.get && !s.configurable ? s.get : () => i[c],
+		enumerable: !s || s.enumerable
+	}));
 	return e;
 }, c = (n, r, o) => (o = n == null ? {} : e(i(n)), s(r || !n || !n.__esModule || !a.call(n, "default") ? t(o, "default", {
 	value: n,
@@ -211,8 +211,9 @@ var S = function() {
 		return !0;
 	}, e;
 }(), w = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
-	(function(n, r) {
-		typeof e == "object" && t !== void 0 ? r(e) : typeof define == "function" && define.amd ? define(["exports"], r) : (n = typeof globalThis < "u" ? globalThis : n || self, r(n.ZXing = {}));
+	var r;
+	(function(n, i) {
+		typeof e == "object" && t !== void 0 ? i(e) : typeof r == "function" && r.amd ? r(["exports"], i) : (n = typeof globalThis < "u" ? globalThis : n || self, i(n.ZXing = {}));
 	})(n, (function(e) {
 		function t(e) {
 			return e == null;
@@ -415,7 +416,7 @@ var S = function() {
 			static numberOfLeadingZeros(e) {
 				if (e === 0) return 32;
 				let t = 1;
-				return e >>> 16 || (t += 16, e <<= 16), e >>> 24 || (t += 8, e <<= 8), e >>> 28 || (t += 4, e <<= 4), e >>> 30 || (t += 2, e <<= 2), t -= e >>> 31, t;
+				return e >>> 16 || (t += 16, e <<= 16), e >>> 24 || (t += 8, e <<= 8), e >>> 28 || (t += 4, e <<= 4), e >>> 30 || (t += 2, e <<= 2), t -= e >>> 31;
 			}
 			static toHexString(e) {
 				return e.toString(16);
@@ -424,7 +425,7 @@ var S = function() {
 				return String(parseInt(String(e), 2));
 			}
 			static bitCount(e) {
-				return e -= e >>> 1 & 1431655765, e = (e & 858993459) + (e >>> 2 & 858993459), e = e + (e >>> 4) & 252645135, e += e >>> 8, e += e >>> 16, e & 63;
+				return e -= e >>> 1 & 0x55555555, e = (e & 858993459) + (e >>> 2 & 858993459), e = e + (e >>> 4) & 0xf0f0f0f, e += e >>> 8, e += e >>> 16, e & 63;
 			}
 			static truncDivision(e, t) {
 				return Math.trunc(e / t);
@@ -433,7 +434,7 @@ var S = function() {
 				return parseInt(e, t);
 			}
 		}
-		_.MIN_VALUE_32_BITS = -2147483648, _.MAX_VALUE = 2 ** 53 - 1;
+		_.MIN_VALUE_32_BITS = -0x80000000, _.MAX_VALUE = 2 ** 53 - 1;
 		class v {
 			constructor(e, t) {
 				e === void 0 ? (this.size = 0, this.bits = /* @__PURE__ */ new Int32Array(1)) : (this.size = e, this.bits = t ?? v.makeArray(e));
@@ -545,7 +546,7 @@ var S = function() {
 				let e = new Int32Array(this.bits.length), t = Math.floor((this.size - 1) / 32), n = t + 1, r = this.bits;
 				for (let i = 0; i < n; i++) {
 					let n = r[i];
-					n = n >> 1 & 1431655765 | (n & 1431655765) << 1, n = n >> 2 & 858993459 | (n & 858993459) << 2, n = n >> 4 & 252645135 | (n & 252645135) << 4, n = n >> 8 & 16711935 | (n & 16711935) << 8, n = n >> 16 & 65535 | (n & 65535) << 16, e[t - i] = n;
+					n = n >> 1 & 0x55555555 | (n & 0x55555555) << 1, n = n >> 2 & 858993459 | (n & 858993459) << 2, n = n >> 4 & 0xf0f0f0f | (n & 0xf0f0f0f) << 4, n = n >> 8 & 0xff00ff | (n & 0xff00ff) << 8, n = n >> 16 & 65535 | (n & 65535) << 16, e[t - i] = n;
 				}
 				if (this.size !== n * 32) {
 					let t = n * 32 - this.size, r = e[0] >>> t;
@@ -916,7 +917,7 @@ var S = function() {
 			}
 			hashCode() {
 				let e = this.width;
-				return e = 31 * e + this.width, e = 31 * e + this.height, e = 31 * e + this.rowSize, e = 31 * e + g.hashCode(this.bits), e;
+				return e = 31 * e + this.width, e = 31 * e + this.height, e = 31 * e + this.rowSize, e = 31 * e + g.hashCode(this.bits);
 			}
 			toString(e = "X ", t = "  ", n = "\n") {
 				return this.buildToString(e, t, n);
@@ -1413,9 +1414,7 @@ var S = function() {
 				if (!e) throw new c("An image element must be provided.");
 				this.reset();
 				let t = this.prepareImageElement(e);
-				this.imageElement = t;
-				let n;
-				return n = this.isImageLoaded(t) ? this.decodeOnce(t, !1, !0) : this._decodeOnLoadImage(t), n;
+				return this.imageElement = t, this.isImageLoaded(t) ? this.decodeOnce(t, !1, !0) : this._decodeOnLoadImage(t);
 			}
 			decodeFromVideoElement(e) {
 				let t = this._decodeFromVideoElementSetup(e);
@@ -2633,13 +2632,13 @@ var S = function() {
 			static patternMatchVariance(e, t, n) {
 				let r = e.length, i = 0, a = 0;
 				for (let n = 0; n < r; n++) i += e[n], a += t[n];
-				if (i < a) return Infinity;
+				if (i < a) return 1e400;
 				let o = i / a;
 				n *= o;
 				let s = 0;
 				for (let i = 0; i < r; i++) {
 					let r = e[i], a = t[i] * o, c = r > a ? r - a : a - r;
-					if (c > n) return Infinity;
+					if (c > n) return 1e400;
 					s += c;
 				}
 				return s / i;
@@ -3698,7 +3697,7 @@ var S = function() {
 			static toNarrowWidePattern(e) {
 				let t = e.length, n = 0, r;
 				do {
-					let i = 2147483647;
+					let i = 0x7fffffff;
 					for (let t of e) t < i && t > n && (i = t);
 					n = i, r = 0;
 					let a = 0, o = 0;
@@ -4443,7 +4442,7 @@ var S = function() {
 				return O.EAN_13;
 			}
 			static determineFirstDigit(e, t) {
-				for (let n = 0; n < 10; n++) if (t === this.FIRST_DIGIT_ENCODINGS[n]) return e = String.fromCharCode(48 + n) + e, e;
+				for (let n = 0; n < 10; n++) if (t === this.FIRST_DIGIT_ENCODINGS[n]) return e = String.fromCharCode(48 + n) + e;
 				throw new E();
 			}
 		}
@@ -5871,7 +5870,7 @@ var S = function() {
 				if (Math.abs(a - o) / o > .3) throw new E();
 				let s = this.getOddCounts(), c = this.getEvenCounts(), l = this.getOddRoundingErrors(), u = this.getEvenRoundingErrors();
 				for (let e = 0; e < i.length; e++) {
-					let t = 1 * i[e] / a, n = t + .5;
+					let t = +i[e] / a, n = t + .5;
 					if (n < 1) {
 						if (t < .3) throw new E();
 						n = 1;
@@ -14227,13 +14226,13 @@ var S = function() {
 			static patternMatchVariance(e, t, n) {
 				let r = e.length, i = 0, a = 0;
 				for (let n = 0; n < r; n++) i += e[n], a += t[n];
-				if (i < a) return Infinity;
+				if (i < a) return 1e400;
 				let o = i / a;
 				n *= o;
 				let s = 0;
 				for (let i = 0; i < r; i++) {
 					let r = e[i], a = t[i] * o, c = r > a ? r - a : a - r;
-					if (c > n) return Infinity;
+					if (c > n) return 1e400;
 					s += c;
 				}
 				return s / i;
@@ -15344,7 +15343,7 @@ var S = function() {
 				switch (e) {
 					case Y.BYTE_COMPACTION_MODE_LATCH:
 						let e = /* @__PURE__ */ new Int32Array(6), n = t[r++];
-						for (; r < t[0] && !c;) switch (e[o++] = n, s = 900 * s + n, n = t[r++], n) {
+						for (; r < t[0] && !c;) switch (e[o++] = n, s = 900 * s + n, n = t[r++]) {
 							case Y.TEXT_COMPACTION_MODE_LATCH:
 							case Y.BYTE_COMPACTION_MODE_LATCH:
 							case Y.NUMERIC_COMPACTION_MODE_LATCH:
@@ -16947,12 +16946,8 @@ var S = function() {
 		class Nn {
 			encode(e, t, n, r, i) {
 				let a;
-				switch (t) {
-					case O.QR_CODE:
-						a = new Mn();
-						break;
-					default: throw new l("No encoder available for format " + t);
-				}
+				if (t === O.QR_CODE) a = new Mn();
+				else throw new l("No encoder available for format " + t);
 				return a.encode(e, t, n, r, i);
 			}
 		}
@@ -16991,7 +16986,7 @@ var S = function() {
 					let t = a * e;
 					for (let a = 0; a < e; a++) {
 						let e = r[i + a * Pn.THUMBNAIL_SCALE_FACTOR] & 255;
-						n[t + a] = 4278190080 | e * 65793;
+						n[t + a] = 0xff000000 | e * 65793;
 					}
 					i += this.dataWidth * Pn.THUMBNAIL_SCALE_FACTOR;
 				}
@@ -18153,7 +18148,7 @@ var S = function() {
 		return new Promise(function(t, n) {
 			var r = e.mediaStream.getVideoTracks().length, i = 0;
 			e.mediaStream.getVideoTracks().forEach(function(n) {
-				e.mediaStream.removeTrack(n), n.stop(), ++i, i >= r && (e.isClosed = !0, e.parentElement.removeChild(e.surface), t());
+				e.mediaStream.removeTrack(n), n.stop(), ++i, i >= r && (e.isClosed = !0, e.parentElement && e.surface && e.surface.parentNode === e.parentElement && e.parentElement.removeChild(e.surface), t());
 			});
 		});
 	}, e.prototype.getCapabilities = function() {
@@ -18604,11 +18599,11 @@ var ye = function() {
 		var n = function() {
 			if (e.element) {
 				var t = document.getElementById(Se.SHADED_REGION_ELEMENT_ID);
-				t && e.element.removeChild(t);
+				t && e.element && t.parentNode === e.element && e.element.removeChild(t);
 			}
 		}, r = this;
 		return this.renderedCamera.close().then(function() {
-			return r.renderedCamera = null, r.element && (r.element.removeChild(r.canvasElement), r.canvasElement = null), n(), r.qrRegion &&= null, r.context &&= null, t.execute(), r.hidePausedState(), r.isScanning = !1, Promise.resolve();
+			return r.renderedCamera = null, r.element && r.canvasElement && r.canvasElement.parentNode === r.element && r.element.removeChild(r.canvasElement), r.canvasElement = null, n(), r.qrRegion &&= null, r.context &&= null, t.execute(), r.hidePausedState(), r.isScanning = !1, Promise.resolve();
 		});
 	}, e.prototype.scanFile = function(e, t) {
 		return this.scanFileV2(e, t).then(function(e) {
@@ -18642,7 +18637,15 @@ var ye = function() {
 				} catch (e) {
 					i(`QR code parse error, error = ${e}`);
 				}
-			}, a.onerror = i, a.onabort = i, a.onstalled = i, a.onsuspend = i, a.src = URL.createObjectURL(e);
+			}, a.onerror = function() {
+				i("Error loading image file. The file may be corrupted or in an unsupported format.");
+			}, a.onabort = function() {
+				return i("Image loading was aborted.");
+			}, a.onstalled = function() {
+				return i("Image loading stalled.");
+			}, a.onsuspend = function() {
+				return i("Image loading was suspended.");
+			}, a.src = URL.createObjectURL(e);
 		});
 	}, e.prototype.clear = function() {
 		this.clearElement();
@@ -18759,7 +18762,7 @@ var ye = function() {
 				}, r.getTimeoutFps(e.fps));
 			};
 			this.scanContext(t, n).then(function(i) {
-				!i && e.disableFlip !== !0 ? (r.context.translate(r.context.canvas.width, 0), r.context.scale(-1, 1), r.scanContext(t, n).finally(function() {
+				!i && e.disableFlip !== !0 && r.context ? (r.context.save(), r.context.translate(r.context.canvas.width, 0), r.context.scale(-1, 1), r.context.drawImage(r.context.canvas, 0, 0), r.context.restore(), r.scanContext(t, n).finally(function() {
 					d();
 				})) : d();
 			}).catch(function(e) {
@@ -19495,7 +19498,7 @@ function Ge(e, t) {
 			n || r.createPermissionButton(e, t);
 		};
 		Ce.getCameras().then(function(n) {
-			r.persistedDataManager.setHasPermission(!0), r.showHideScanTypeSwapLink(!0), r.resetHeaderMessage(), n && n.length > 0 ? (e.removeChild(t), r.renderCameraSelection(n)) : (r.setHeaderMessage(C.noCameraFound(), Ue.STATUS_WARNING), i());
+			r.persistedDataManager.setHasPermission(!0), r.showHideScanTypeSwapLink(!0), r.resetHeaderMessage(), n && n.length > 0 ? (t.parentNode === e && e.removeChild(t), r.renderCameraSelection(n)) : (r.setHeaderMessage(C.noCameraFound(), Ue.STATUS_WARNING), i());
 		}).catch(function(e) {
 			r.persistedDataManager.setHasPermission(!1), n ? n.disabled = !1 : i(), r.setHeaderMessage(e, Ue.STATUS_WARNING), r.showHideScanTypeSwapLink(!0);
 		});
@@ -19596,20 +19599,20 @@ function Ge(e, t) {
 			t.persistedDataManager.setHasPermission(!1);
 		});
 	}, e.prototype.resetHeaderMessage = function() {
-		var e = document.getElementById(this.getHeaderMessageContainerId());
-		e.style.display = "none";
+		var e = this.getHeaderMessageDiv();
+		e && (e.style.display = "none");
 	}, e.prototype.setHeaderMessage = function(e, t) {
 		t ||= Ue.STATUS_DEFAULT;
-		var n = this.getHeaderMessageDiv();
-		switch (n.innerText = e, n.style.display = "block", t) {
+		var n = typeof e == "string" ? e : e instanceof Error ? e.message || String(e) : typeof Event < "u" && e instanceof Event ? `Failed with event: ${e.type}` : String(e), r = this.getHeaderMessageDiv();
+		if (r) switch (r.innerText = n, r.style.display = "block", t) {
 			case Ue.STATUS_SUCCESS:
-				n.style.background = "rgba(106, 175, 80, 0.26)", n.style.color = "#477735";
+				r.style.background = "rgba(106, 175, 80, 0.26)", r.style.color = "#477735";
 				break;
 			case Ue.STATUS_WARNING:
-				n.style.background = "rgba(203, 36, 49, 0.14)", n.style.color = "#cb2431";
+				r.style.background = "rgba(203, 36, 49, 0.14)", r.style.color = "#cb2431";
 				break;
 			case Ue.STATUS_DEFAULT:
-			default: n.style.background = "rgba(0, 0, 0, 0)", n.style.color = "rgb(17, 17, 17)";
+			default: r.style.background = "rgba(0, 0, 0, 0)", r.style.color = "rgb(17, 17, 17)";
 		}
 	}, e.prototype.showHideScanTypeSwapLink = function(e) {
 		this.scanTypeSelector.hasMoreThanOneScanType() && (e !== !0 && (e = !1), this.sectionSwapAllowed = e, this.getDashboardSectionSwapLink().style.display = e ? "inline-block" : "none");
