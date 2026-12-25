@@ -6,6 +6,7 @@ use App\Models\StockCount;
 use App\Models\User;
 use Filament\Notifications\Notification;
 use Livewire\Livewire;
+use Mmuqiitf\FilamentQrCode\Forms\Components\QrCollector;
 
 beforeEach(function () {
     $this->actingAs(User::factory()->create());
@@ -77,4 +78,14 @@ it('records lower-case codes under their SKU', function () {
     expect(StockCount::sole())
         ->counted->toBe(['PRD-1001', 'PRD-1003'])
         ->missing->toBe(['PRD-1002']);
+});
+
+it('flags unknown items via validateItemUsing() and keeps them visible with keepInvalid()', function () {
+    $test = Livewire::test(ShelfAudit::class);
+    $key = $test->instance()->form
+        ->getComponent(fn ($component): bool => $component instanceof QrCollector && $component->getName() === 'codes')
+        ->getKey();
+
+    $test->call('callSchemaComponentMethod', $key, 'checkCollectorItem', ['code' => 'bad-9'])
+        ->assertReturned(fn (array $result): bool => $result['passes'] === false && $result['keep'] === true && str_contains($result['message'], 'Unknown code BAD-9'));
 });

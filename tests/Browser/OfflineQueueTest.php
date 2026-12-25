@@ -79,10 +79,11 @@ it('holds collector scans offline and runs the host hook once for each', functio
 });
 
 it('queues linear sequence steps offline, halts on a bad SKU, and runs onCompleted once after fixing', function () {
-    $palletInput = '[data-qr-sequence] input[data-qr-step="pallet"]';
-    $skuInput = '[data-qr-sequence] input[data-qr-step="item_sku"]';
-    $halted = '[data-qr-sequence] [data-qr-part="sequence.step-halted"]';
-    $queueStatus = '[data-qr-sequence] [data-qr-part="queue.status"]';
+    $root = '[data-testid="linear-sequence"]';
+    $palletInput = "{$root} input[data-qr-step=\"pallet\"]";
+    $skuInput = "{$root} input[data-qr-step=\"item_sku\"]";
+    $halted = "{$root} [data-qr-part=\"sequence.step-halted\"]";
+    $queueStatus = "{$root} [data-qr-part=\"queue.status\"]";
 
     $page = signIn()
         ->navigate('/admin/offline-queue')
@@ -98,15 +99,15 @@ it('queues linear sequence steps offline, halts on a bad SKU, and runs onComplet
     wedgeBurst($page, 'PRD-9999');
     wedgeBurst($page, 'SN-1003-01');
 
-    $page->assertScript("document.querySelectorAll('[data-qr-sequence] [data-qr-part=\"sequence.step-pending\"]').length", 3)
-        ->assertScript("document.querySelectorAll('[data-qr-sequence] .fi-qr-sequence-chip-pending').length", 3)
-        ->assertAttribute('[data-qr-sequence]', 'data-qr-queue-pending', 'true')
+    $page->assertScript("document.querySelectorAll('{$root} [data-qr-part=\"sequence.step-pending\"]').length", 3)
+        ->assertScript("document.querySelectorAll('{$root} .fi-qr-sequence-chip-pending').length", 3)
+        ->assertAttribute($root, 'data-qr-queue-pending', 'true')
         ->assertSeeIn('[data-added="PRD-1003"]', '+0');
 
     // Submit guard blocks Finish receiving while sequence steps remain queued.
     $page->press('Finish receiving')
         ->wait(0.4)
-        ->assertSeeIn('[data-qr-sequence] [data-qr-part="queue.submit-notice"]', 'Scans are still waiting to be sent (3)')
+        ->assertSeeIn("{$root} [data-qr-part=\"queue.submit-notice\"]", 'Scans are still waiting to be sent (3)')
         ->assertSeeIn('[data-added="PRD-1003"]', '+0');
 
     // Reconnect: PAL-101 succeeds, PRD-9999 halts at step 2 with SN-1003-01 still waiting behind it.
@@ -115,7 +116,7 @@ it('queues linear sequence steps offline, halts on a bad SKU, and runs onComplet
     $page->assertVisible($halted)
         ->assertSeeIn($halted.' .fi-qr-queue-code', 'PRD-9999')
         ->assertSeeIn($halted.' .fi-qr-sequence-step-halted-reason', 'No record found for "PRD-9999".')
-        ->assertScript("document.querySelectorAll('[data-qr-sequence] .fi-qr-sequence-chip-halted').length", 1)
+        ->assertScript("document.querySelectorAll('{$root} .fi-qr-sequence-chip-halted').length", 1)
         ->assertSeeIn($queueStatus, 'Paused on SKU. Retry, skip, or discard.')
         ->assertSeeIn('[data-added="PRD-1003"]', '+0');
 
@@ -129,4 +130,41 @@ it('queues linear sequence steps offline, halts on a bad SKU, and runs onComplet
         ->assertNoJavaScriptErrors();
 
     expect(Product::query()->where('sku', 'PRD-1003')->value('stock'))->toBe(31);
+});
+
+it('queues bounded repeat(2) bundle sequence offline and completes on reconnect', function () {
+    $root = '[data-testid="bundle-sequence"]';
+    $boxInput = "{$root} input[data-qr-step=\"box\"]";
+    $queueStatus = "{$root} [data-qr-part=\"queue.status\"]";
+
+    $page = signIn()
+        ->navigate('/admin/offline-queue')
+        ->waitForEvent('networkidle')
+        ->assertSee('One bounded repeat(2) sequence, queued offline');
+
+    $page->offline()->wait(0.5);
+
+    $page->click($boxInput);
+    wedgeBurst($page, 'BOX-12');
+
+    // In v1.5.0, unmounting the pending `box` input when advancing to a `repeat()` step
+    // (which has no `<input>`) drops focus to document.body; re-focus the repeat step so
+    // the next wedge burst stays owned by the bundle sequence instead of the collector above.
+    $page->click("{$root} .fi-qr-sequence-step:nth-of-type(2)");
+    wedgeBurst($page, 'UNIT-A1');
+
+    // At 1 / 2 the step-chip override must NOT show a completed green checkmark early.
+    $page->assertScript("document.querySelectorAll('{$root} .fi-qr-sequence-step-chip.bg-success-500').length", 0)
+        ->assertSeeIn($root, '1 / 2');
+
+    wedgeBurst($page, 'UNIT-A2');
+
+    $page->assertAttribute($root, 'data-qr-queue-pending', 'true')
+        ->assertSeeIn($queueStatus, '3');
+
+    $page->online()->wait(4);
+
+    $page->assertSeeIn($queueStatus, 'All sent')
+        ->assertSee('Bundle BOX-12 complete')
+        ->assertNoJavaScriptErrors();
 });

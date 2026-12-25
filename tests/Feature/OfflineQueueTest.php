@@ -138,3 +138,39 @@ it('queues the linear receiving sequence and runs onCompleted once per completin
 
     expect(Product::query()->where('sku', 'PRD-1002')->value('stock'))->toBe(21);
 });
+
+it('queues the bounded repeat(2) bundle sequence offline and completes after two unit serials', function () {
+    $test = Livewire::test(OfflineQueue::class);
+
+    /** @var QrScanSequence $bundle */
+    $bundle = $test->instance()->form->getComponent(
+        fn ($component): bool => $component instanceof QrScanSequence && $component->getComponentStatePath() === 'data.bundle',
+    );
+    $key = $bundle->getKey();
+    $payload = $bundle->getScanPayload();
+
+    expect($payload['offline'])->toBe('queue')
+        ->and($payload['steps'][1]['repeat'])->toBe(2);
+
+    $test->call('callSchemaComponentMethod', $key, 'handleStepScan', [
+        'step' => 'box',
+        'code' => 'BOX-7',
+        'source' => 'hardware',
+        'scanId' => '11111111-2222-4333-8444-555555555501',
+    ])->assertReturned(fn (array $result): bool => $result['passes'] === true && $result['next_step'] === 'units');
+
+    $test->call('callSchemaComponentMethod', $key, 'handleStepScan', [
+        'step' => 'units',
+        'code' => 'UNIT-A1',
+        'source' => 'hardware',
+        'scanId' => '11111111-2222-4333-8444-555555555502',
+    ])->assertReturned(fn (array $result): bool => $result['passes'] === true && $result['completed'] === false);
+
+    $test->call('callSchemaComponentMethod', $key, 'handleStepScan', [
+        'step' => 'units',
+        'code' => 'UNIT-A2',
+        'source' => 'hardware',
+        'scanId' => '11111111-2222-4333-8444-555555555503',
+    ])->assertReturned(fn (array $result): bool => $result['passes'] === true && $result['completed'] === true)
+        ->assertNotified('Bundle BOX-7 complete');
+});

@@ -42,7 +42,7 @@ it('flags an unknown code and blocks submit until it is removed', function () {
     $page->assertSee('Unknown code BAD-9')
         ->click('Record count')
         ->wait(1)
-        ->assertSee('Remove them before submitting');
+        ->assertSee('Remove it (×) before submitting.');
 
     expect(StockCount::count())->toBe(0);
 

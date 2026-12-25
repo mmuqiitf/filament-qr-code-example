@@ -66,6 +66,13 @@ class ShelfAudit extends Page
                     ->native(false),
                 QrCollector::make('codes')
                     ->label('Product labels')
+                    ->normalizeWith(uppercase: true)
+                    ->validateItemUsing(function (string $code): bool|string {
+                        return Product::query()->where('sku', $code)->exists()
+                            ? true
+                            : "Unknown code {$code}. Remove it (×) before submitting.";
+                    })
+                    ->keepInvalid()
                     ->allowDuplicates(false)
                     ->distinctItems()
                     ->required()

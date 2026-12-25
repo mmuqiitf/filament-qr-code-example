@@ -263,3 +263,15 @@ it('names the required fields the way their labels read', function () {
         ->assertDontSee('gS1 label')
         ->assertDontSee('gTIN (01)');
 });
+
+it('enforces strict GS1 time linters only when strict mode is toggled on', function () {
+    $badTime = '(01)08901234567074(17)271110(7003)2711102400';
+
+    $permissive = Livewire::test(Gs1Receiving::class);
+    scanGs1Label($permissive, $badTime)
+        ->assertReturned(fn (array $result): bool => $result['passes'] === true);
+
+    $strict = Livewire::test(Gs1Receiving::class)->set('data.strict_gs1', true);
+    scanGs1Label($strict, $badTime)
+        ->assertReturned(fn (array $result): bool => $result['passes'] === false && $result['message'] === 'Invalid time in AI (7003)');
+});
