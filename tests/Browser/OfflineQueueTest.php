@@ -146,11 +146,6 @@ it('queues bounded repeat(2) bundle sequence offline and completes on reconnect'
 
     $page->click($boxInput);
     wedgeBurst($page, 'BOX-12');
-
-    // In v1.5.0, unmounting the pending `box` input when advancing to a `repeat()` step
-    // (which has no `<input>`) drops focus to document.body; re-focus the repeat step so
-    // the next wedge burst stays owned by the bundle sequence instead of the collector above.
-    $page->click("{$root} .fi-qr-sequence-step:nth-of-type(2)");
     wedgeBurst($page, 'UNIT-A1');
 
     // At 1 / 2 the step-chip override must NOT show a completed green checkmark early.
