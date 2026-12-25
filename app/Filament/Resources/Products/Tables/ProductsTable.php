@@ -76,6 +76,12 @@ class ProductsTable
             ])
             ->headerActions([
                 QrCollectAction::make()
+                    ->normalizeWith(uppercase: true)
+                    ->validateItemUsing(function (string $code): bool|string {
+                        return Product::query()->where('sku', $code)->exists()
+                            ? true
+                            : "Unknown SKU {$code}";
+                    })
                     ->allowDuplicates()
                     ->formats([BarcodeFormat::QrCode, BarcodeFormat::Code128])
                     ->preferRearCamera()

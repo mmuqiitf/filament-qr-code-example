@@ -7,6 +7,7 @@ use App\Models\ReceivedLine;
 use BackedEnum;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Panel;
@@ -79,7 +80,7 @@ class Gs1Receiving extends Page implements HasTable
 
     public function mount(): void
     {
-        $this->form->fill(['quantity' => 1]);
+        $this->form->fill(['quantity' => 1, 'strict_gs1' => false]);
     }
 
     public function form(Schema $schema): Schema
@@ -90,12 +91,19 @@ class Gs1Receiving extends Page implements HasTable
                 Section::make('Scan the pallet or case label')
                     ->description('Shoot the GS1-128 label with a handheld scanner (no need to click the field) or use the camera. The label must carry a GTIN (01) and an expiry date (17).')
                     ->schema([
+                        Toggle::make('strict_gs1')
+                            ->label('Strict GS1 syntax rules (times, ISO codes, AI pairing)')
+                            ->helperText('Added in 1.5: opt into strict: true validation from the GS1 Barcode Syntax Dictionary.')
+                            ->default(false)
+                            ->live()
+                            ->dehydrated(false),
+
                         QrScanner::make('label')
                             ->label('GS1 label')
                             // Filament lower-cases the label's first letter ("gS1 label") in messages.
                             ->validationAttribute('GS1 label')
                             // Fills these fields and empties the ones a label does not carry.
-                            ->gs1(fill: self::FILL, require: ['01', '17'])
+                            ->gs1(fill: self::FILL, require: ['01', '17'], strict: fn (Get $get): bool => (bool) $get('strict_gs1'))
                             // Later checks see the bracketed string, so parse it again for the AIs.
                             ->validateUsing(function (string $code): ?string {
                                 $expiry = Gs1::parse($code)->date('17');

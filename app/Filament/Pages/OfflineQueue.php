@@ -22,7 +22,7 @@ use Mmuqiitf\FilamentQrCode\Support\ScanStep;
 
 /**
  * Receiving station that keeps working when the server cannot be reached
- * (filament-qr-code 1.4). Scans made offline are held in the browser and sent in
+ * (filament-qr-code 1.5). Scans made offline are held in the browser and sent in
  * order once the server answers again. Every scan carries an id and the scan
  * ledger (config/qr-code.php, scan.queue.ledger) makes a scan the browser sends
  * twice count once.
@@ -124,7 +124,7 @@ class OfflineQueue extends Page
                     ]),
 
                 Section::make('One linear sequence, queued step by step')
-                    ->description('Statically linear, server-checked QrScanSequence steps (no when(), optional(), repeat(), or continuous()) queue offline too. Held steps advance the cursor locally, halt on a failing step (Retry, Skip, Discard, or rescan), and run onCompleted() once when the batch finishes.')
+                    ->description('Statically linear and bounded repeat(n) server-checked QrScanSequence steps queue offline (when(), optional(), open-ended repeat(), closure-counted repeat(), and continuous() still block). Held steps advance the cursor locally, halt on a failing step (Retry, Skip, Discard, or rescan), and run onCompleted() once when the batch finishes.')
                     ->schema([
                         QrScanSequence::make()
                             ->statePath('package')
@@ -156,15 +156,59 @@ class OfflineQueue extends Page
                                     scope: 'offline-queue-demo:package',
                                 );
                             })
-                            ->extraAttributes(['x-on:offline-queue-finished.window' => 'resetSequence()']),
+                            ->extraAttributes([
+                                'data-testid' => 'linear-sequence',
+                                'x-on:offline-queue-finished.window' => 'resetSequence()',
+                            ]),
+                    ]),
+
+                Section::make('One bounded repeat(2) sequence, queued offline')
+                    ->description('Added in 1.5: bounded repeat(n) steps queue offline with local k / n progress and pending chips, halt at the head on rejection, and complete only once the queued batch drains.')
+                    ->schema([
+                        QrScanSequence::make()
+                            ->statePath('bundle')
+                            ->steps([
+                                ScanStep::make('box')
+                                    ->label('Box')
+                                    ->validateUsing(['regex:/^BOX-\d+$/']),
+                                ScanStep::make('units')
+                                    ->label('Unit serials (×2)')
+                                    ->repeat(2)
+                                    ->validateUsing(['regex:/^UNIT-[A-Z0-9-]+$/']),
+                            ])
+                            ->normalizeWith(uppercase: true)
+                            ->formats([BarcodeFormat::QrCode, BarcodeFormat::Code128])
+                            ->queueWhenOffline()
+                            ->offlineQueue(maxItems: 50, ttlMinutes: 240)
+                            ->onCompleted(function (array $values, ?string $scanId): void {
+                                $box = (string) ($values['box'] ?? '');
+
+                                if ($box === '') {
+                                    return;
+                                }
+
+                                ScanReplay::once(
+                                    $scanId,
+                                    fn () => Notification::make()
+                                        ->title("Bundle {$box} complete")
+                                        ->body('Both unit serials verified after queue replay.')
+                                        ->success()
+                                        ->send(),
+                                    scope: 'offline-queue-demo:bundle',
+                                );
+                            })
+                            ->extraAttributes([
+                                'data-testid' => 'bundle-sequence',
+                                'x-on:offline-queue-finished.window' => 'resetSequence()',
+                            ]),
                     ]),
             ]);
     }
 
     /**
      * The collector calls this for every accepted scan (and `QrCollectAction` would too).
-     * The item check before it has no side effects; this hook does, so it wraps them in
-     * ScanReplay::once(): the same id never adds the unit twice.
+     * As of 1.5, the package wraps queued handleCollectorScan() calls in ScanLedger
+     * automatically; keeping ScanReplay::once() here also protects direct Livewire calls.
      */
     public function handleCollectorScan(string $code, ?string $scanId = null, ?string $queuedAt = null): void
     {

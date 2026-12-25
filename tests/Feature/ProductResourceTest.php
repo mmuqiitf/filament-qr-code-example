@@ -233,3 +233,14 @@ it('does not change stock when a collected code is not a product SKU', function 
 
     expect($product->fresh()->stock)->toBe(10);
 });
+
+it('validates items on QrCollectAction via checkCollectActionItem', function () {
+    Product::factory()->create(['sku' => 'PRD-1001', 'stock' => 10]);
+
+    Livewire::test(ListProducts::class)
+        ->mountTableAction('qr_collect')
+        ->call('checkCollectActionItem', 'qr_collect', 'prd-1001')
+        ->assertReturned(fn (array $result): bool => $result['passes'] === true)
+        ->call('checkCollectActionItem', 'qr_collect', 'BAD-9')
+        ->assertReturned(fn (array $result): bool => $result['passes'] === false && $result['message'] === 'Unknown SKU BAD-9');
+});
