@@ -174,3 +174,42 @@ it('queues the bounded repeat(2) bundle sequence offline and completes after two
     ])->assertReturned(fn (array $result): bool => $result['passes'] === true && $result['completed'] === true)
         ->assertNotified('Bundle BOX-7 complete');
 });
+
+it('queues the static optional() and open-ended repeat() parcel sequence offline and finishes on DONE', function () {
+    $test = Livewire::test(OfflineQueue::class);
+
+    /** @var QrScanSequence $parcel */
+    $parcel = $test->instance()->form->getComponent(
+        fn ($component): bool => $component instanceof QrScanSequence && $component->getComponentStatePath() === 'data.parcel',
+    );
+    $key = $parcel->getKey();
+    $payload = $parcel->getScanPayload();
+
+    expect($payload['offline'])->toBe('queue')
+        ->and($payload['steps'][1]['optional'])->toBeTrue()
+        ->and($payload['steps'][2]['repeating'])->toBeTrue()
+        ->and($payload['steps'][2]['repeat'])->toBeNull();
+
+    $test->call('callSchemaComponentMethod', $key, 'handleStepScan', [
+        'step' => 'carrier',
+        'code' => 'CAR-42',
+        'source' => 'hardware',
+        'scanId' => '22222222-2222-4333-8444-555555555501',
+    ])->assertReturned(fn (array $result): bool => $result['passes'] === true && $result['next_step'] === 'seal');
+
+    // Static optional() seal gives way to the following open-ended repeat() items step.
+    $test->call('callSchemaComponentMethod', $key, 'handleStepScan', [
+        'step' => 'seal',
+        'code' => 'ITM-101',
+        'source' => 'hardware',
+        'scanId' => '22222222-2222-4333-8444-555555555502',
+    ])->assertReturned(fn (array $result): bool => $result['passes'] === true && $result['step'] === 'items' && $result['skipped'] === ['seal']);
+
+    $test->call('callSchemaComponentMethod', $key, 'handleStepScan', [
+        'step' => 'items',
+        'code' => 'DONE',
+        'source' => 'hardware',
+        'scanId' => '22222222-2222-4333-8444-555555555503',
+    ])->assertReturned(fn (array $result): bool => $result['passes'] === true && $result['completed'] === true)
+        ->assertNotified('Parcel CAR-42 sealed');
+});

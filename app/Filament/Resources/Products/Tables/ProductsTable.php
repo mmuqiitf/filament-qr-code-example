@@ -151,6 +151,10 @@ class ProductsTable
             PrintLabelsBulkAction::make()
                 ->sheet(LabelSheet::avery5160())
                 ->labelUsing(self::productLabel(...)),
+            PrintLabelsBulkAction::make('print_thermal_4x6')
+                ->label('Print thermal 4×6')
+                ->sheet(LabelSheet::thermal4x6())
+                ->labelUsing(self::productLabel(...)),
         ];
     }
 
