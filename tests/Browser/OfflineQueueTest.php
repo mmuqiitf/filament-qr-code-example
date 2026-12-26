@@ -163,3 +163,35 @@ it('queues bounded repeat(2) bundle sequence offline and completes on reconnect'
         ->assertSee('Bundle BOX-12 complete')
         ->assertNoJavaScriptErrors();
 });
+
+it('queues static optional() skip and open-ended repeat() parcel sequence offline and completes on reconnect', function () {
+    $root = '[data-testid="parcel-sequence"]';
+    $carrierInput = "{$root} input[data-qr-step=\"carrier\"]";
+    $queueStatus = "{$root} [data-qr-part=\"queue.status\"]";
+
+    $page = signIn()
+        ->navigate('/admin/offline-queue')
+        ->waitForEvent('networkidle')
+        ->assertSee('One static optional() + open-ended repeat() sequence, queued offline');
+
+    $page->offline()->wait(0.5);
+
+    $page->click($carrierInput);
+    wedgeBurst($page, 'CAR-42');
+
+    // Inline Skip button skips the empty static optional() seal step while offline.
+    $page->click("{$root} button[aria-label=\"Skip Seal (optional)\"]")
+        ->wait(0.3);
+
+    wedgeBurst($page, 'ITM-101');
+    wedgeBurst($page, 'ITM-102');
+    wedgeBurst($page, 'DONE');
+
+    $page->assertAttribute($root, 'data-qr-queue-pending', 'true');
+
+    $page->online()->wait(4);
+
+    $page->assertSeeIn($queueStatus, 'All sent')
+        ->assertSee('Parcel CAR-42 sealed')
+        ->assertNoJavaScriptErrors();
+});

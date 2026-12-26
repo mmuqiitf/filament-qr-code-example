@@ -180,6 +180,26 @@ it('opens a printable Avery sheet for a product with a valid GTIN', function () 
         ->assertSee('data:image/', escape: false);
 });
 
+it('opens a printable 4x6 thermal roll sheet for a product', function () {
+    $product = Product::factory()->create([
+        'sku' => 'PRD-THERMAL',
+        'name' => 'Thermal Widget',
+        'barcode' => '8901234567012',
+    ]);
+
+    $url = PrintLabelsAction::make()
+        ->sheet(LabelSheet::thermal4x6())
+        ->labelUsing(fn ($record) => ProductsTable::productLabel($record))
+        ->storePrint(collect([$product]));
+
+    expect($url)->not->toBeNull();
+
+    $this->get($url)
+        ->assertOk()
+        ->assertSee('PRD-THERMAL', escape: false)
+        ->assertSee('@page { size: 101.6mm 152.4mm; margin: 0; }', escape: false);
+});
+
 it('pads a valid product EAN-13 to GTIN-14 and ignores invalid or non-numeric barcodes', function () {
     expect(Product::factory()->make(['barcode' => '8901234567012'])->gtin14())->toBe('08901234567012')
         ->and(Product::factory()->make(['barcode' => '8901234567891'])->gtin14())->toBeNull()

@@ -22,7 +22,7 @@ use Mmuqiitf\FilamentQrCode\Support\ScanStep;
 
 /**
  * Receiving station that keeps working when the server cannot be reached
- * (filament-qr-code 1.5). Scans made offline are held in the browser and sent in
+ * (filament-qr-code 1.6). Scans made offline are held in the browser and sent in
  * order once the server answers again. Every scan carries an id and the scan
  * ledger (config/qr-code.php, scan.queue.ledger) makes a scan the browser sends
  * twice count once.
@@ -124,7 +124,7 @@ class OfflineQueue extends Page
                     ]),
 
                 Section::make('One linear sequence, queued step by step')
-                    ->description('Statically linear and bounded repeat(n) server-checked QrScanSequence steps queue offline (when(), optional(), open-ended repeat(), closure-counted repeat(), and continuous() still block). Held steps advance the cursor locally, halt on a failing step (Retry, Skip, Discard, or rescan), and run onCompleted() once when the batch finishes.')
+                    ->description('Statically linear, static optional(), bounded repeat(n), and open-ended repeat() server-checked QrScanSequence steps queue offline (when(), optional(Closure), repeat(Closure), and continuous() still block). Held steps advance the cursor locally, halt on a failing step (Retry, Skip, Discard, or rescan), and run onCompleted() once when the batch finishes.')
                     ->schema([
                         QrScanSequence::make()
                             ->statePath('package')
@@ -199,6 +199,54 @@ class OfflineQueue extends Page
                             })
                             ->extraAttributes([
                                 'data-testid' => 'bundle-sequence',
+                                'x-on:offline-queue-finished.window' => 'resetSequence()',
+                            ]),
+                    ]),
+
+                Section::make('One static optional() + open-ended repeat() sequence, queued offline')
+                    ->description('Added in 1.6: skip an empty static optional() step inline while offline, scan any number of items into an open-ended repeat() step, and finish with DONE or the Done control.')
+                    ->schema([
+                        QrScanSequence::make()
+                            ->statePath('parcel')
+                            ->steps([
+                                ScanStep::make('carrier')
+                                    ->label('Carrier')
+                                    ->validateUsing(['regex:/^CAR-\d+$/']),
+                                ScanStep::make('seal')
+                                    ->label('Seal (optional)')
+                                    ->optional()
+                                    ->validateUsing(['regex:/^SEAL-\d+$/']),
+                                ScanStep::make('items')
+                                    ->label('Item serials')
+                                    ->repeat()
+                                    ->finishWith('DONE')
+                                    ->validateUsing(['regex:/^ITM-[A-Z0-9-]+$/']),
+                            ])
+                            ->normalizeWith(uppercase: true)
+                            ->formats([BarcodeFormat::QrCode, BarcodeFormat::Code128])
+                            ->queueWhenOffline()
+                            ->offlineQueue(maxItems: 50, ttlMinutes: 240)
+                            ->onCompleted(function (array $values, ?string $scanId): void {
+                                $carrier = (string) ($values['carrier'] ?? '');
+
+                                if ($carrier === '') {
+                                    return;
+                                }
+
+                                $itemCount = is_array($values['items'] ?? null) ? count($values['items']) : 0;
+
+                                ScanReplay::once(
+                                    $scanId,
+                                    fn () => Notification::make()
+                                        ->title("Parcel {$carrier} sealed")
+                                        ->body("{$itemCount} item(s) verified after queue replay.")
+                                        ->success()
+                                        ->send(),
+                                    scope: 'offline-queue-demo:parcel',
+                                );
+                            })
+                            ->extraAttributes([
+                                'data-testid' => 'parcel-sequence',
                                 'x-on:offline-queue-finished.window' => 'resetSequence()',
                             ]),
                     ]),
