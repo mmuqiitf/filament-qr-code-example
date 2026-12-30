@@ -29,11 +29,9 @@ class ComponentBelongsToBom implements ScanCheckStage
             return "{$sku} is not on the BOM for {$order->number}.";
         }
 
-        // Live scans see the codes collected so far; submit re-runs see the
-        // full list, this code included. Count the others either way.
         $fitted = count(array_filter(
             (array) ($context->values['components'] ?? []),
-            fn (mixed $code): bool => $code !== $context->code && self::sku((string) $code) === $sku,
+            fn (mixed $code): bool => self::sku((string) $code) === $sku,
         ));
 
         return $fitted < $needed ? true : "All {$needed} × {$sku} are already fitted.";

@@ -178,6 +178,8 @@ class WorkOrderSequence extends Page
             'notes' => '',
             'status' => 'in_progress',
         ]);
+
+        $sequence?->resetSequence(keepSticky: false);
     }
 
     /**

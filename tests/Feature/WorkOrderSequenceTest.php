@@ -24,7 +24,8 @@ it('can submit sequential work order form', function () {
         ->set('data.equipment_code', 'STATION-09')
         ->set('data.notes', 'Passed visual inspection calibration.')
         ->call('submit')
-        ->assertHasNoFormErrors();
+        ->assertHasNoFormErrors()
+        ->assertDispatched('qr-sequence-reset');
 
     expect(WorkOrder::where('batch_number', 'BATCH-2026-X1')->exists())->toBeTrue();
     $order = WorkOrder::where('batch_number', 'BATCH-2026-X1')->first();
@@ -56,7 +57,8 @@ it('merges sequence component state and normalizes steps on submit', function ()
         ])
         ->set('data.notes', 'Normalized via normalizeStepUsing.')
         ->call('submit')
-        ->assertHasNoFormErrors();
+        ->assertHasNoFormErrors()
+        ->assertDispatched('qr-sequence-reset');
 
     $order = WorkOrder::where('batch_number', 'BATCH-2026-X9')->first();
     expect($order)->not->toBeNull()

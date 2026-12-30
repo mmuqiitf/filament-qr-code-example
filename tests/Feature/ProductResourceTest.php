@@ -138,6 +138,14 @@ it('falls back to Code 128 for a product barcode that is not a valid EAN-13', fu
         ->assertSeeHtml('alt="Code 128 barcode: 8901234567891"');
 });
 
+it('previews the product barcode (not sku) on the edit form using EAN-13 when valid', function () {
+    $product = Product::factory()->create(['sku' => 'PRD-FORM-1', 'barcode' => '8901234567012']);
+
+    Livewire::test(EditProduct::class, ['record' => $product->getKey()])
+        ->assertSeeHtml('alt="EAN-13 barcode: 8901234567012"')
+        ->assertDontSeeHtml('alt="Code 128 barcode: PRD-FORM-1"');
+});
+
 it('builds a Digital Link QR and GS1 DataMatrix for a product print label', function () {
     $product = Product::factory()->create([
         'sku' => 'PRD-PRINT',

@@ -3,8 +3,9 @@
     one part. Change: a small pin on sticky steps (operator, work order, PO) so operators see what stays for the
     next unit. Keep the Alpine bindings (results, currentFieldIndex, idx, isSticky) the package relies on.
 --}}
-<div data-qr-part="sequence.step-chip" class="relative">
+<div class="relative">
     <div
+        data-qr-part="sequence.step-chip"
         class="fi-qr-sequence-step-chip w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold"
         :class="haltedForStep(f.key)
             ? 'fi-qr-sequence-chip-halted'
