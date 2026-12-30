@@ -1,6 +1,6 @@
 # filament-qr-code example app
 
-A Filament v5 panel that shows [mmuqiitf/filament-qr-code](https://github.com/mmuqiitf/filament-qr-code) (`^1.4.3`) in realistic flows.
+A Filament v5 panel that shows [mmuqiitf/filament-qr-code](https://github.com/mmuqiitf/filament-qr-code) (`^1.6.0`) in realistic flows.
 
 ## Setup
 
@@ -21,6 +21,7 @@ composer dev          # serve on http://localhost:8000/admin
 | Sequential Scanning | `/admin/work-order-sequence` | Plain `QrScanSequence` checklist |
 | Goods Receiving | `/admin/goods-receiving` | Checked, wedge-driven sequence (see below) |
 | Manufacturing | `/admin/manufacturing` | Work-order station: every extension point (see below) |
+| Shelf Audit | `/admin/shelf-audit` | Multi-product shelf audit using `QrCollector` |
 | Cycle Count | `/admin/cycle-count` | `QrCollector` with `quantity()`, `maxItems(5)`, `multiCode()` per-frame capture, and CSV import/export |
 | Offline Queue | `/admin/offline-queue` | `queueWhenOffline()` on a server-checked `QrScanner`, a `QrCollector` with a host hook, and a statically linear `QrScanSequence`: scans made offline are held in the browser, sent in order on reconnect, and applied once (see below) |
 | Interactive QR Customizer | `/admin/qr-customizer` | Generating and styling QR codes |
@@ -60,7 +61,7 @@ Scan the labels on **GS1 Labels** (`/admin/gs1-labels`) from another screen or a
 
 ### Offline Queue
 
-A receiving station that keeps working when the server cannot be reached (`app/Filament/Pages/OfflineQueue.php`, package 1.4.3). Three fields opt in with `queueWhenOffline()`; every other page keeps the default offline banner.
+A receiving station that keeps working when the server cannot be reached (`app/Filament/Pages/OfflineQueue.php`, package 1.6). Three fields opt in with `queueWhenOffline()`; every other page keeps the default offline banner.
 
 - **Scanner**: a continuous `QrScanner` with `lookup(Product::class, 'sku')`, `queueWhenOffline()` and `offlineQueue(maxItems: 50, ttlMinutes: 240)`. Each accepted scan adds one unit to the product. The scanner funnel skips `onScanned()` for a scan id it has already seen, so the unit is added once.
 - **Collector**: a `QrCollector` with `itemRules()` (a SKU format and `Rule::exists()`, checked with no side effects) and a host hook, `handleCollectorScan($code, $scanId, $queuedAt)`. The hook adds a unit inside `ScanReplay::once($scanId, ..., scope: ...)`, so the same id never counts twice. The collect action would call the same hook.
@@ -70,7 +71,7 @@ A receiving station that keeps working when the server cannot be reached (`app/F
 
 Try it: open the page, switch DevTools > Network to **Offline**, scan `PRD-1001` three times (type it and press Enter). The status line under the field reads "Offline. Scans are saved and sent later." and the table does not change. Switch back to **No throttling**: the scans are sent in order and the table shows `+3`, not more. In the collector, offline scans show as "Waiting to send" rows until the server answers. In the linear sequence, focus the Pallet step and scan `PAL-101`, `PRD-9999` (to see it halt on reconnect with Retry / Skip / Discard), and `SN-001`. "Finish receiving" is blocked while any field still holds waiting scans (the submit guard).
 
-Statically linear, server-checked sequences queue offline from 1.4.2 onwards; non-linear sequences (`when()`, `optional()`, `repeat()`, or `continuous()`) still degrade to `block` in queue mode.
+Statically linear, static `optional()`, bounded `repeat(n)`, and open-ended `repeat()` server-checked sequences queue offline from 1.6 onwards; sequences with `when()`, `optional(Closure)`, `repeat(Closure)`, or `continuous()` still degrade to `block` in queue mode.
 
 ### Manufacturing
 

@@ -39,7 +39,7 @@
                         <span class="block font-mono text-sm font-semibold text-gray-900">{{ $label['code'] }}</span>
                         <span class="block text-xs text-gray-500">{{ $label['caption'] }}</span>
                     </figcaption>
-                    <button type="button" wire:click="download(@js($label['code']))" class="filament-qr-no-print mt-2 text-xs font-medium text-primary-600 hover:underline">
+                    <button type="button" wire:click="download(@js($label['code']))" class="filament-qr-no-print mt-2 text-xs font-medium text-primary-700 hover:underline">
                         {{ __('Download') }}
                     </button>
                 </figure>

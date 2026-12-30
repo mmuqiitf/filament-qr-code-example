@@ -26,7 +26,7 @@
                     </span>
                 </div>
             @empty
-                <p class="text-xs text-gray-400">{{ __('No counts yet.') }}</p>
+                <p class="text-xs text-gray-500 dark:text-gray-400">{{ __('No counts yet.') }}</p>
             @endforelse
         </x-filament::section>
     </div>

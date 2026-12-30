@@ -33,7 +33,13 @@ it('serves every package-backed admin page and its package assets', function (st
     }
 })->with([
     '/admin',
+    '/admin/goods-receiving',
+    '/admin/manufacturing',
+    '/admin/pos-checkout',
+    '/admin/qr-labels',
     '/admin/scanner-showcase',
+    '/admin/server-side-checks',
+    '/admin/shelf-audit',
     '/admin/work-order-sequence',
     '/admin/cashier-checkout',
     '/admin/qr-customizer',
@@ -63,7 +69,7 @@ it('ships the P0 interceptor options in the cashier listener payload', function 
         ->hardwareScanner(terminators: ['Enter', 'Tab'], minBarcodeLength: 2, burstThresholdMs: 50)
         ->getScanPayload();
 
-    // 1.0 defaults min_fast_keys to 3.
+    // Default min_fast_keys is 3.
     expect($payload['minFastKeys'])->toBe(3)
         ->and($payload['fallbackToAnyInput'])->toBeTrue()
         ->and($payload['fields'])->toBe(['scanInput']);
@@ -132,7 +138,7 @@ it('evaluates distinctItems closures at validation time and honours live(onBlur)
         ->assertHasErrors(['data.codes']);
 });
 
-it('publishes the 0.3 camera decoder next to the package script', function () {
+it('publishes the single-file camera decoder next to the package script', function () {
     $dir = public_path('js/mmuqiitf/filament-qr-code');
 
     expect($dir.'/filament-qr-code-decoder.js')->toBeFile()

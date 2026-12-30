@@ -27,19 +27,19 @@ it('shows the intro callout', function (string $path, string $intro) {
     'digital link' => ['/admin/digital-link', 'Build, encode and parse a GS1 Digital Link.'],
 ]);
 
-// Goods receiving, manufacturing, shelf audit and work-order sequence are left
-// out: the package's sequence and collector views still fail contrast
-// (bg-success-600 Start, bg-primary-600 Retry, text-primary-600 counter,
-// text-gray-400 empty state). Add them once the package fixes those.
 it('has no accessibility issues', function (string $path) {
     signIn()
         ->navigate($path)
         ->waitForEvent('networkidle')
         ->assertNoAccessibilityIssues(level: 3);
 })->with([
+    'goods receiving' => '/admin/goods-receiving',
+    'manufacturing' => '/admin/manufacturing',
     'POS' => '/admin/pos-checkout',
     'QR Labels' => '/admin/qr-labels',
     'scanner showcase' => '/admin/scanner-showcase',
     'server-side checks' => '/admin/server-side-checks',
+    'shelf audit' => '/admin/shelf-audit',
+    'work-order sequence' => '/admin/work-order-sequence',
     'digital link' => '/admin/digital-link',
 ]);

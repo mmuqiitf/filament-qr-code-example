@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Products\Schemas;
 
+use App\Support\ProductBarcodeType;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Schema;
@@ -86,8 +87,8 @@ class ProductForm
 
                 BarcodeDisplay::make('product_barcode')
                     ->label('Generated Product Barcode')
-                    ->type(BarcodeType::Code128)
-                    ->data(fn ($record, $get): ?string => filled($get('sku')) ? (string) $get('sku') : ($record?->sku ? (string) $record->sku : null))
+                    ->type(fn ($record, $get): BarcodeType => ProductBarcodeType::for(filled($get('barcode')) ? (string) $get('barcode') : ($record?->barcode ? (string) $record->barcode : null)))
+                    ->data(fn ($record, $get): ?string => filled($get('barcode')) ? (string) $get('barcode') : ($record?->barcode ? (string) $record->barcode : null))
                     ->columnSpanFull(),
             ]);
     }
