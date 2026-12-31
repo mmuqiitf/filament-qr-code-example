@@ -5,7 +5,6 @@ namespace App\Filament\Pages;
 use App\Models\Product;
 use App\Models\StockCount;
 use BackedEnum;
-use Closure;
 use Filament\Forms\Components\Select;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
@@ -73,18 +72,10 @@ class ShelfAudit extends Page
                             : "Unknown code {$code}. Remove it (×) before submitting.";
                     })
                     ->keepInvalid()
+                    ->reportAllInvalid()
                     ->allowDuplicates(false)
                     ->distinctItems()
                     ->required()
-                    ->rule(fn (): Closure => function (string $attribute, mixed $value, Closure $fail): void {
-                        // SKUs are upper case; a handheld set to lower case still matches.
-                        $codes = array_map(fn (mixed $code): string => strtoupper((string) $code), (array) $value);
-                        $unknown = array_diff($codes, Product::query()->whereIn('sku', $codes)->pluck('sku')->all());
-
-                        if ($unknown !== []) {
-                            $fail('Unknown code(s): '.implode(', ', $unknown).'. Remove them before submitting.');
-                        }
-                    })
                     ->delayBetweenScans(300)
                     ->formats([BarcodeFormat::QrCode, BarcodeFormat::Code128])
                     ->preferRearCamera()

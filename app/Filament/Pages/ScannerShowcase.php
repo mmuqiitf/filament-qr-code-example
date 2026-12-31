@@ -11,6 +11,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Livewire\Attributes\On;
 use Mmuqiitf\FilamentQrCode\Enums\BarcodeFormat;
+use Mmuqiitf\FilamentQrCode\Enums\CameraDecoder;
 use Mmuqiitf\FilamentQrCode\Enums\OfflineMode;
 use Mmuqiitf\FilamentQrCode\Enums\ScannerPreset;
 use Mmuqiitf\FilamentQrCode\Forms\Components\QrScanner;
@@ -170,6 +171,16 @@ class ScannerShowcase extends Page
                             ->offline(OfflineMode::Block)
                             ->helperText('OfflineMode::Block (or blockWhenOffline()): shows the banner and rejects new scans until the connection returns.')
                             ->placeholder('Scan while offline — this field rejects...'),
+                    ]),
+
+                Section::make('10. Self-hosted zxing-wasm & PDF417 (1.6 / 1.7)')
+                    ->description('Uses the published vendor/filament-qr-code/zxing_reader.wasm binary (no CDN) with CameraDecoder::ZxingWasm and BarcodeFormat::Pdf417 support.')
+                    ->schema([
+                        QrScanner::make('zxing_pdf417')
+                            ->label('PDF417 / DataMatrix (ZXing-WASM)')
+                            ->decoder(CameraDecoder::ZxingWasm)
+                            ->formats([BarcodeFormat::Pdf417, BarcodeFormat::DataMatrix, BarcodeFormat::QrCode])
+                            ->placeholder('Scan PDF417, Data Matrix, or QR...'),
                     ]),
             ]);
     }

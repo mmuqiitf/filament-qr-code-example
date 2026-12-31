@@ -42,6 +42,9 @@ it('turns the queue on for the scanner and the collector and holds the ledger co
     // The default stays the banner: only the fields on this page opt in.
     expect(config('qr-code.scan.offline'))->toBe('banner')
         ->and(config('qr-code.scan.queue.ledger.store'))->toBeNull();
+
+    Livewire::test(OfflineQueue::class)
+        ->assertSeeHtml('data-qr-guard-submit');
 });
 
 it('adds one unit per scanner scan id, even when the browser sends the scan again', function () {

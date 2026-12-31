@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "756c93ea998baef9dee3f8858916a69a",
+    "content-hash": "a540e21d868416f39d5651b82c87ccb8",
     "packages": [
         {
             "name": "anourvalar/eloquent-serialize",
@@ -3644,16 +3644,16 @@
         },
         {
             "name": "mmuqiitf/filament-qr-code",
-            "version": "v1.6.0",
+            "version": "v1.7.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/mmuqiitf/filament-qr-code.git",
-                "reference": "a527f04f63050ba21fbbd6ceeaa9181a6badb0e0"
+                "reference": "ca683f6e32907a94742df0771c4a53165bf60fff"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/mmuqiitf/filament-qr-code/zipball/a527f04f63050ba21fbbd6ceeaa9181a6badb0e0",
-                "reference": "a527f04f63050ba21fbbd6ceeaa9181a6badb0e0",
+                "url": "https://api.github.com/repos/mmuqiitf/filament-qr-code/zipball/ca683f6e32907a94742df0771c4a53165bf60fff",
+                "reference": "ca683f6e32907a94742df0771c4a53165bf60fff",
                 "shasum": ""
             },
             "require": {
@@ -3754,10 +3754,10 @@
                 "sequential-scan"
             ],
             "support": {
-                "source": "https://github.com/mmuqiitf/filament-qr-code/tree/v1.6.0",
+                "source": "https://github.com/mmuqiitf/filament-qr-code/tree/v1.7.0",
                 "issues": "https://github.com/mmuqiitf/filament-qr-code/issues"
             },
-            "time": "2026-12-26T15:23:07+00:00"
+            "time": "2026-12-31T07:44:58+00:00"
         },
         {
             "name": "monolog/monolog",

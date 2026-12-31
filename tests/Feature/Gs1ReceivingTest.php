@@ -274,4 +274,10 @@ it('enforces strict GS1 time linters only when strict mode is toggled on', funct
     $strict = Livewire::test(Gs1Receiving::class)->set('data.strict_gs1', true);
     scanGs1Label($strict, $badTime)
         ->assertReturned(fn (array $result): bool => $result['passes'] === false && $result['message'] === 'Invalid time in AI (7003)');
+
+    scanGs1Label($strict, '(01)08901234567074(17)271110(422)999')
+        ->assertReturned(fn (array $result): bool => $result['passes'] === false && $result['message'] === 'Invalid ISO code in AI (422)');
+
+    scanGs1Label($strict, '(01)08901234567074(17)271110(3102)000125(3103)001250')
+        ->assertReturned(fn (array $result): bool => $result['passes'] === false && str_contains($result['message'], 'cannot be combined'));
 });

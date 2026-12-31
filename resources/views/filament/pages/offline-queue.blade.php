@@ -15,9 +15,20 @@
                 {{ __('Saving while scans are still held is blocked by the submit guard. Wait for “All sent”, then finish.') }}
             </p>
 
-            <x-filament::button type="submit" icon="heroicon-o-check-circle">
-                {{ __('Finish receiving') }}
-            </x-filament::button>
+            <div class="flex flex-wrap items-center gap-3">
+                <x-filament::button type="submit" icon="heroicon-o-check-circle">
+                    {{ __('Finish receiving') }}
+                </x-filament::button>
+
+                <x-filament::button
+                    type="button"
+                    color="gray"
+                    wire:click="submit"
+                    data-qr-guard-submit
+                >
+                    {{ __('Finish (Livewire action guard)') }}
+                </x-filament::button>
+            </div>
         </form>
 
         <x-filament::section heading="{{ __('Stock the server applied') }}" description="{{ __('Read from the products table on every render. “Added here” counts units since you opened this page.') }}" compact>
