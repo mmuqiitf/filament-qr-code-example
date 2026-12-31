@@ -155,6 +155,14 @@ class ProductsTable
                 ->label('Print thermal 4×6')
                 ->sheet(LabelSheet::thermal4x6())
                 ->labelUsing(self::productLabel(...)),
+            PrintLabelsBulkAction::make('print_thermal_100x150')
+                ->label('Print thermal 100×150 mm')
+                ->sheet(LabelSheet::thermal100x150())
+                ->labelUsing(self::productLabel(...)),
+            PrintLabelsBulkAction::make('print_thermal_50x25')
+                ->label('Print thermal 50×25 mm')
+                ->sheet(LabelSheet::thermal50x25())
+                ->labelUsing(self::productLabel(...)),
         ];
     }
 
@@ -162,7 +170,9 @@ class ProductsTable
     {
         $label = Label::make()
             ->heading((string) $record->sku)
-            ->caption((string) $record->name);
+            ->caption((string) $record->name)
+            ->qrMargin(1)
+            ->color('#0f172a');
 
         $gtin = $record->gtin14();
 

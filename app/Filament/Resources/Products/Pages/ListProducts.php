@@ -21,7 +21,7 @@ class ListProducts extends ListRecords
     /**
      * Called by the collect-action modal for every scanned code (the $wire channel).
      */
-    public function handleCollectorScan(string $code): void
+    public function handleCollectorScan(string $code, ?string $scanId = null, ?string $queuedAt = null): void
     {
         $action = $this->getMountedAction() ?? $this->getTable()->getAction('qr_collect');
 
@@ -29,6 +29,6 @@ class ListProducts extends ListRecords
             return;
         }
 
-        $action->handleScan($code, $this);
+        $action->handleScan($code, $this, $scanId, $queuedAt);
     }
 }

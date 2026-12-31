@@ -25,6 +25,7 @@ use Mmuqiitf\FilamentQrCode\Enums\BarcodeFormat;
 use Mmuqiitf\FilamentQrCode\Enums\BarcodeType;
 use Mmuqiitf\FilamentQrCode\Enums\HardwareInputScope;
 use Mmuqiitf\FilamentQrCode\Forms\Components\QrScanner;
+use Mmuqiitf\FilamentQrCode\Gs1\ElementString;
 use Mmuqiitf\FilamentQrCode\Gs1\Gs1;
 use Mmuqiitf\FilamentQrCode\Tables\Columns\BarcodeColumn;
 
@@ -104,16 +105,16 @@ class Gs1Receiving extends Page implements HasTable
                             ->validationAttribute('GS1 label')
                             // Fills these fields and empties the ones a label does not carry.
                             ->gs1(fill: self::FILL, require: ['01', '17'], strict: fn (Get $get): bool => (bool) $get('strict_gs1'))
-                            // Later checks see the bracketed string, so parse it again for the AIs.
-                            ->validateUsing(function (string $code): ?string {
-                                $expiry = Gs1::parse($code)->date('17');
+                            // Downstream hooks receive the parsed ElementString directly (1.7+) without re-parsing.
+                            ->validateUsing(function (ElementString $gs1): ?string {
+                                $expiry = $gs1->date('17');
 
                                 return $expiry !== null && $expiry->lt(today())
                                     ? "Expired on {$expiry->toDateString()}. Quarantine the stock instead of receiving it."
                                     : null;
                             })
-                            ->validateUsing(function (string $code): ?string {
-                                $gtin = Gs1::parse($code)->get('01');
+                            ->validateUsing(function (ElementString $gs1): ?string {
+                                $gtin = $gs1->get('01');
 
                                 return Product::forGtin($gtin) === null
                                     ? "GTIN {$gtin} is not in the product catalogue."

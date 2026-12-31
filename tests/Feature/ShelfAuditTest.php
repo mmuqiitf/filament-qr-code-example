@@ -89,3 +89,14 @@ it('flags unknown items via validateItemUsing() and keeps them visible with keep
     $test->call('callSchemaComponentMethod', $key, 'checkCollectorItem', ['code' => 'bad-9'])
         ->assertReturned(fn (array $result): bool => $result['passes'] === false && $result['keep'] === true && str_contains($result['message'], 'Unknown code BAD-9'));
 });
+
+it('joins every unknown code into one validation message via reportAllInvalid()', function () {
+    $test = Livewire::test(ShelfAudit::class)
+        ->fillForm(['location' => 'Aisle A', 'codes' => ['BAD-1', 'PRD-1001', 'BAD-2']])
+        ->call('submit')
+        ->assertHasFormErrors(['codes']);
+
+    $message = $test->errors()->first('data.codes');
+    expect($message)->toContain('BAD-1')
+        ->and($message)->toContain('BAD-2');
+});

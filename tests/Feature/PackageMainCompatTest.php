@@ -150,3 +150,18 @@ it('keeps cashier bursts out of unrelated inputs such as search', function () {
     Livewire::test(CashierCheckout::class)
         ->assertSeeHtml('fallbackToAnyInput\\u0022:false');
 });
+
+it('publishes zxing_reader.wasm and showcases zxing-wasm, Pdf417, BarcodeService::isValid, fake-scan, and thermal presets', function () {
+    expect(public_path('vendor/filament-qr-code/zxing_reader.wasm'))->toBeFile();
+
+    Livewire::test(ScannerShowcase::class)
+        ->assertSeeHtml('data-field-name="zxing_pdf417"')
+        ->assertSeeHtml('zxing-wasm')
+        ->assertSeeHtml('PDF_417');
+
+    $this->artisan('qr-code:fake-scan', ['code' => '4006381333931', '--barcode' => 'ean13'])
+        ->assertSuccessful();
+
+    $this->artisan('qr-code:fake-scan', ['code' => '(10)ABC', '--strict' => true])
+        ->assertFailed();
+});

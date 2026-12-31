@@ -15,7 +15,6 @@ use Mmuqiitf\FilamentQrCode\Concerns\HasHardwareScanner;
 use Mmuqiitf\FilamentQrCode\Enums\ScanInput;
 use Mmuqiitf\FilamentQrCode\Events\QrCodeScanned;
 use Mmuqiitf\FilamentQrCode\Forms\Components\QrHardwareScannerListener;
-use Mmuqiitf\FilamentQrCode\Forms\Components\QrScanner;
 
 /**
  * @property Schema $form
@@ -113,13 +112,13 @@ class CashierCheckout extends Page
         // runScanChecks() does not fire this event, so the till records every attempt.
         event(new QrCodeScanned(code: $cleaned, source: 'cashier-pos', field: 'scanInput'));
 
-        $result = QrScanner::make('scanInput')
+        $result = QrHardwareScannerListener::make(['scanInput'])
             ->lookup(Product::class, 'sku')
             ->lookupUsing(
                 fn (string $code): ?Product => Product::query()->where('barcode', $code)->first(),
                 fallback: true,
             )
-            ->runScanChecks($cleaned, ScanInput::Hardware);
+            ->checkScan($cleaned, ScanInput::Hardware);
 
         $product = $result->record;
 

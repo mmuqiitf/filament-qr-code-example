@@ -165,11 +165,11 @@ it('drives the sequence from the page: back to components, restart and change op
     expect(array_filter($test->get('data.station') ?? []))->toBe([]);
 });
 
-it('styles the station with extra attributes, CSS variables, a render hook and the published step chip', function () {
+it('styles the station with extra attributes, CSS variables, a render hook and the upstream sticky step pin', function () {
     Livewire::test(ManufacturingStation::class)
         ->assertSeeHtml('mfg-station')
         ->assertSeeHtml('data-mfg-legend')
-        ->assertSeeHtml('data-mfg-sticky-pin')
+        ->assertSeeHtml('fi-qr-sequence-sticky-pin')
         ->assertSeeHtml("\$dispatch('qr-sequence-pause', { field: 'data.station' })");
 });
 
