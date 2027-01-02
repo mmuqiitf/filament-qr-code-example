@@ -1,0 +1,8 @@
+# Duplicate agent skill docs (35 files each)
+.agents/
+.pi/
+skills/
+
+# Published vendor/package frontend bundles (38 JS, 2 CSS)
+public/js/
+public/css/

@@ -169,8 +169,14 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 
 # Filament QR Code package workflow
 
-- Require `mmuqiitf/filament-qr-code` as `^1.6.0`. CI resolves that constraint on a fresh checkout. A path repository (`../filament-qr-code`, symlink) is only for trying commits that are not tagged yet. Remove it before committing.
+- Require `mmuqiitf/filament-qr-code` as `^1.7.0`. CI resolves that constraint on a fresh checkout. A path repository (`../filament-qr-code`, symlink) is only for trying commits that are not tagged yet. Remove it before committing.
 - After a package `npm run build`, run `php artisan filament:assets` here. Filament serves `public/js/mmuqiitf/filament-qr-code/` and `public/css/mmuqiitf/filament-qr-code/`. The decoder is the single published file `filament-qr-code-decoder.js`.
 - After package Blade changes, run `php artisan optimize:clear`.
 - Demo login is `admin@example.com` / `password` (`DatabaseSeeder`). The page list (including Shelf Audit at `/admin/shelf-audit`) is in `README.md`.
 - Delete a leftover `public/hot` before a browser pass. That file points Vite at a dev server and the built panel CSS does not load.
+
+# Code graph (graphify)
+
+- Local outputs live in gitignored `graphify-out/graph.json`; the dual-repo graph linking this app to `../filament-qr-code` lives at `../filament-qr-code/graphify-out/merged-graph.json`. Skip graph commands when those files are absent (e.g., fresh clones or CI).
+- Before broad searches, architecture questions, or blast-radius checks, run terse `graphify` lookups (`def`, `callers`, `callees`, `chain`, `importers`, `tests`, `outline`) or `query`, `affected`, `path --undirected`, `explain`, and `section`. Pass `--graph ../filament-qr-code/graphify-out/merged-graph.json` for cross-repo traces; use `rg` for literals, config keys, and comments.
+- Git hooks rebuild `graph.json` asynchronously after commits (log: `~/.cache/graphify-rebuild.log`). After commits in either repo finish rebuilding, refresh `merged-graph.json` with `graphify merge-graphs ../filament-qr-code/graphify-out/graph.json graphify-out/graph.json --out ../filament-qr-code/graphify-out/merged-graph.json --previous ../filament-qr-code/graphify-out/merged-graph.json`; run `/graphify . --update` after doc or image changes.
